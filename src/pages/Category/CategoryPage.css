@@ -393,15 +393,20 @@
   min-height: 29px;
   border: 0;
   border-radius: 5px;
-  background: var(--teal);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  background: var(--burnt);
   color: white;
   padding: 0 9px;
   font-size: 11px;
   font-weight: 750;
   white-space: nowrap;
 }
+.accessory-bottom button .icon { font-size: 13px; }
 .accessory-bottom button:hover {
-  background: var(--teal-dark);
+  background: #bf4d1e;
 }
 .accessories-grid.list {
   grid-template-columns: 1fr;

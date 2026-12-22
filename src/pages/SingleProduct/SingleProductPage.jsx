@@ -1,9 +1,10 @@
 import { useState } from "react";
-import Header from "../components/Header";
-import Footer from "../components/Footer";
-import Icon from "../components/Icon";
-import { getProduct, productsBySlug } from "../data/products";
-import { accessoryProducts } from "./CategoryPage";
+import Header from "../../components/layout/Header";
+import Footer from "../../components/layout/Footer";
+import Icon from "../../components/ui/Icon";
+import { useCart } from "../../components/cart/CartContext";
+import { getProduct, productsBySlug } from "../../data/products";
+import { accessoryProducts } from "../Category/CategoryPage";
 import "./SingleProductPage.css";
 
 const media = "/media/";
@@ -42,6 +43,7 @@ function ProductCard({ product }) {
 }
 
 export default function SingleProductPage({ slug, menuOpen, setMenuOpen }) {
+  const { addItem } = useCart();
   const baseProduct = getProduct(slug);
   const demoProduct = accessoryProducts.find(
     (item) => String(item.id) === String(slug),
@@ -171,7 +173,7 @@ export default function SingleProductPage({ slug, menuOpen, setMenuOpen }) {
                     +
                   </button>
                 </div>
-                <button className="sp-add-cart" onClick={() => setAdded(true)}>
+                <button className="sp-add-cart" onClick={() => { addItem(product, quantity); setAdded(true); }}>
                   <Icon label="Cart" /> {added ? "Added to Cart" : "Add to Cart"}
                 </button>
               </div>

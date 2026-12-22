@@ -1,4 +1,4 @@
-import Icon from './Icon';
+import Icon from '../ui/Icon';
 const media = '/media/';
 
 function FooterColumn({ title, links }) {

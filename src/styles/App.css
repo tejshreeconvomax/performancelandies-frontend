@@ -49,6 +49,7 @@ button { cursor: pointer; }
 .phone-link { display: inline-flex; align-items: center; gap: 9px; white-space: nowrap; font-size: 16px; }
 .phone-link .icon { color: #515960; font-size: 23px; }
 .header-icon { position: relative; color: var(--ink); font-size: 25px; }
+.header-actions > button.header-icon { padding: 0; border: 0; background: transparent; cursor: pointer; }
 .cart-icon span { position: absolute; top: -9px; right: -9px; min-width: 17px; height: 17px; display: grid; place-items: center; border-radius: 50%; background: var(--orange); color: white; font-size: 10px; }
 
 .category-nav { position: relative; z-index: 5; background: var(--orange); color: white; }
@@ -143,7 +144,7 @@ h2 { margin-bottom: 0; font-size: 34px; font-weight: 760; line-height: 1.1; lett
 .benefit strong, .benefit span { display: block; font-size: 13px; line-height: 1.35; }
 .benefit span { color: var(--muted); }
 
-.testimonials-section { position: relative; min-height: 360px; display: grid; place-items: center; isolation: isolate; background: url('../public/media/about-3.jpg') center 54% / cover; }
+.testimonials-section { position: relative; min-height: 360px; display: grid; place-items: center; isolation: isolate; background: url('../../public/media/about-3.jpg') center 54% / cover; }
 .testimonial-overlay { position: absolute; inset: 0; z-index: -1; background: rgba(17, 25, 29, .5); }
 .testimonial-inner { display: flex; align-items: center; justify-content: center; gap: 20px; }
 .testimonial-card { width: min(630px, calc(100% - 120px)); padding: 19px 35px 17px; border-radius: 18px; background: white; box-shadow: 0 14px 30px rgba(0,0,0,.14); text-align: center; }
@@ -164,7 +165,7 @@ h2 { margin-bottom: 0; font-size: 34px; font-weight: 760; line-height: 1.1; lett
 .about-copy p:not(.eyebrow) { margin-bottom: 17px; color: #20282e; font-size: 16px; line-height: 1.45; }
 .about-copy .button { margin-top: 7px; }
 
-.newsletter { position: relative; isolation: isolate; color: white; background: #252c30 url('../public/media/about-3.jpg') center 62% / cover; }
+.newsletter { position: relative; isolation: isolate; color: white; background: #252c30 url('../../public/media/about-3.jpg') center 62% / cover; }
 .newsletter:after { content: ''; position: absolute; inset: 0; z-index: -1; background: rgba(12, 18, 21, .82); }
 .newsletter-grid { min-height: 220px; display: grid; grid-template-columns: 1.35fr 1fr; align-items: center; gap: 90px; }
 .newsletter-block { display: flex; align-items: flex-start; gap: 16px; }

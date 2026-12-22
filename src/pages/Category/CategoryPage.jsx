@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
-import Icon from "../components/Icon";
+import Icon from "../../components/ui/Icon";
+import { useCart } from "../../components/cart/CartContext";
 import "./CategoryPage.css";
 
 // Demo catalog; replace with the WooCommerce/API response when available.
@@ -184,6 +185,7 @@ function Check({ label, count, checked, onChange }) {
 }
 
 export default function CategoryPage({ categoryTitle = "Accessories" }) {
+  const { addItem } = useCart();
   const [chip, setChip] = useState("All Accessories"),
     [availability, setAvailability] = useState(["In stock", "On backorder"]),
     [cats, setCats] = useState([]),
@@ -485,10 +487,11 @@ export default function CategoryPage({ categoryTitle = "Accessories" }) {
                       <span aria-label={`${p.rating} out of 5 stars`}>
                         ★★★★★
                       </span>
-                      <a href={`/?product=${p.id}`}>
-                        {p.action === "Add to cart" ? "🛒 " : ""}
-                        {p.action}
-                      </a>
+                      {p.action === "Add to cart" ? (
+                        <button type="button" onClick={() => addItem(p)}><Icon label="Cart" /> Add to cart</button>
+                      ) : (
+                        <a href={`/?product=${p.id}`}>Read more</a>
+                      )}
                     </div>
                   </div>
                 </article>

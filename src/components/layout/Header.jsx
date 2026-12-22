@@ -1,4 +1,5 @@
-import Icon from './Icon';
+import Icon from '../ui/Icon';
+import { useCart } from '../cart/CartContext';
 
 const media = '/media/';
 const categoryPath = (label) => `/?category=${encodeURIComponent(label.toLowerCase().replace(/&/g, 'and').replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, ''))}`;
@@ -29,7 +30,7 @@ function TopBar() {
         <nav aria-label="Utility navigation">
           <a href="/about-us">About Us</a>
           <a href="#testimonials">Testimonials</a>
-          <a href="#footer">Contact Us</a>
+          <a href="/contact-us">Contact Us</a>
           <a href="#newsletter">Blog</a>
           <a href="#footer">Wholesale Sign Up</a>
         </nav>
@@ -61,6 +62,7 @@ function CategoryNav({ menuOpen }) {
 }
 
 export default function Header({ menuOpen, setMenuOpen }) {
+  const { itemCount, openCart, isOpen } = useCart();
   return (
     <>
       <TopBar />
@@ -77,7 +79,7 @@ export default function Header({ menuOpen, setMenuOpen }) {
           <div className="header-actions">
             <a className="phone-link" href="tel:0296791978"><Icon label="Phone">☎</Icon><strong>0296791978</strong></a>
             <a href="#footer" className="header-icon" aria-label="My account"><Icon label="Account">♙</Icon></a>
-            <a href="#hot-deals" className="header-icon cart-icon" aria-label="Shopping cart"><Icon label="Cart">▣</Icon><span>0</span></a>
+            <button type="button" onClick={openCart} className="header-icon cart-icon" aria-label={`Open cart, ${itemCount} items`} aria-expanded={isOpen}><Icon label="Cart" /><span>{itemCount}</span></button>
           </div>
         </div>
       </header>

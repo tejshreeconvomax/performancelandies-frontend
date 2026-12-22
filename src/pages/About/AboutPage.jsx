@@ -1,7 +1,7 @@
 import { useState } from 'react';
-import Header from '../components/Header';
-import Footer from '../components/Footer';
-import Icon from '../components/Icon';
+import Header from '../../components/layout/Header';
+import Footer from '../../components/layout/Footer';
+import Icon from '../../components/ui/Icon';
 
 const media = '/media/';
 const benefits = [['✧', '30+ Years', 'of Experience'], ['⚒', 'High-Quality', 'Parts & Accessories'], ['⌁', 'Proudly Serving', 'Customers Australia-Wide'], ['♧', 'Trusted by', 'Land Rover Owners']];

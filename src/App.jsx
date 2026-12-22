@@ -1,11 +1,16 @@
-import AboutPage from './pages/AboutPage';
-import CategoryPage from './pages/CategoryPage';
-import SingleProductPage from './pages/SingleProductPage';
+import AboutPage from './pages/About/AboutPage';
+import CategoryPage from './pages/Category/CategoryPage';
+import SingleProductPage from './pages/SingleProduct/SingleProductPage';
+import ContactPage from './pages/Contact/ContactPage';
 import { useEffect, useMemo, useState } from 'react';
-import './App.css';
-import Header from './components/Header';
-import Footer from './components/Footer';
-import Icon from './components/Icon';
+import './styles/App.css';
+import Header from './components/layout/Header';
+import Footer from './components/layout/Footer';
+import Icon from './components/ui/Icon';
+import CheckoutPage from './pages/Checkout/CheckoutPage';
+import { CartDrawer, CartToast } from './components/cart/CartExperience';
+import { useCart } from './components/cart/CartContext';
+import './components/cart/CartExperience.css';
 
 const media = '/media/';
 const vehicles = [
@@ -40,7 +45,8 @@ function VehicleSection() {
 }
 
 function ProductCard({ product }) {
-  return <article className="product-card"><div className="product-image"><img src={`${media}${product.image}`} alt={product.name} loading="lazy" /><button className="heart-button" aria-label={`Save ${product.name}`}><Icon label="Wishlist" /></button></div><div className="product-info"><h3>{product.name}</h3><div className="rating" aria-label={`${product.rating} out of 5 stars`}><span>★★★★★</span><small>({product.ratingCount})</small></div><div className="price-row"><strong>${product.price}</strong><button className="cart-button" aria-label={`Add ${product.name} to cart`}><Icon label="Cart" /></button></div></div></article>;
+  const { addItem } = useCart();
+  return <article className="product-card"><div className="product-image"><img src={`${media}${product.image}`} alt={product.name} loading="lazy" /><button className="heart-button" aria-label={`Save ${product.name}`}><Icon label="Wishlist" /></button></div><div className="product-info"><h3>{product.name}</h3><div className="rating" aria-label={`${product.rating} out of 5 stars`}><span>★★★★★</span><small>({product.ratingCount})</small></div><div className="price-row"><strong>${product.price}</strong><button type="button" className="cart-button" onClick={() => addItem(product)} aria-label={`Add ${product.name} to cart`}><Icon label="Cart" /></button></div></div></article>;
 }
 
 function DealsSection() {
@@ -64,5 +70,26 @@ function Newsletter() {
   return <section className="newsletter" id="newsletter"><div className="container newsletter-grid"><div className="newsletter-block"><Icon label="Email" /><div><p className="eyebrow">Exclusive discounts</p><h2>Stay Connected</h2><p>Subscribe to our news and get a 10% discount coupon!</p><form onSubmit={submit}><input type="email" value={email} onChange={(event) => { setEmail(event.target.value); setSubmitted(false); }} placeholder="Enter your email address" aria-label="Email address" required /><button type="submit">{submitted ? 'Subscribed' : 'Subscribe'}</button></form></div></div><div className="social-block"><p className="eyebrow">Join us in the group</p><h2>Get Social</h2><p>Follow along for product news, promotions and offers.</p><div className="social-links"><a href="https://www.facebook.com/performancelandies" aria-label="Facebook"><Icon label="Facebook" /></a><a href="https://www.instagram.com/performancelandies/" aria-label="Instagram"><Icon label="Instagram" /></a></div></div></div></section>;
 }
 
-function App(){const [menuOpen,setMenuOpen]=useState(false);const pathname=window.location.pathname;const params=new URLSearchParams(window.location.search);const isAboutPage=pathname==='/about-us'||window.location.hash==='#about-us';const productMatch=pathname.match(/^\/product\/([^/]+)\/?$/);const productSlug=productMatch?.[1]||params.get('product');const categoryMatch=pathname.match(/^\/(?:category|product-category)\/([^/]+)\/?$/);const categorySlug=categoryMatch?.[1]||(pathname==='/accessories'?'accessories':params.get('category'));const categoryTitle=categorySlug?decodeURIComponent(categorySlug).replace(/-/g,' ').replace(/\b\w/g,char=>char.toUpperCase()):'';if(productSlug)return <SingleProductPage slug={productSlug} menuOpen={menuOpen} setMenuOpen={setMenuOpen}/>;if(categorySlug)return <div className="site category-site" id="top"><Header menuOpen={menuOpen} setMenuOpen={setMenuOpen}/><CategoryPage categoryTitle={categoryTitle}/><Footer/></div>;if(isAboutPage)return <AboutPage menuOpen={menuOpen} setMenuOpen={setMenuOpen}/>;return <div className="site" id="top"><Header menuOpen={menuOpen} setMenuOpen={setMenuOpen}/><main><Hero/><VehicleSection/><DealsSection/><BenefitsSection/><Testimonials/><AboutSection/><Newsletter/></main><Footer/></div>}
+function App() {
+  const [menuOpen, setMenuOpen] = useState(false);
+  const pathname = window.location.pathname;
+  const params = new URLSearchParams(window.location.search);
+  const isAboutPage = pathname === '/about-us' || window.location.hash === '#about-us';
+  const isContactPage = pathname === '/contact-us' || pathname === '/contact';
+  const isCheckoutPage = pathname === '/checkout';
+  const productMatch = pathname.match(/^\/product\/([^/]+)\/?$/);
+  const productSlug = productMatch?.[1] || params.get('product');
+  const categoryMatch = pathname.match(/^\/(?:category|product-category)\/([^/]+)\/?$/);
+  const categorySlug = categoryMatch?.[1] || (pathname === '/accessories' ? 'accessories' : params.get('category'));
+  const categoryTitle = categorySlug ? decodeURIComponent(categorySlug).replace(/-/g, ' ').replace(/\b\w/g, (char) => char.toUpperCase()) : '';
+
+  let page;
+  if (productSlug) page = <SingleProductPage slug={productSlug} menuOpen={menuOpen} setMenuOpen={setMenuOpen} />;
+  else if (isCheckoutPage) page = <CheckoutPage menuOpen={menuOpen} setMenuOpen={setMenuOpen} />;
+  else if (isContactPage) page = <ContactPage menuOpen={menuOpen} setMenuOpen={setMenuOpen} />;
+  else if (categorySlug) page = <div className="site category-site" id="top"><Header menuOpen={menuOpen} setMenuOpen={setMenuOpen} /><CategoryPage categoryTitle={categoryTitle} /><Footer /></div>;
+  else if (isAboutPage) page = <AboutPage menuOpen={menuOpen} setMenuOpen={setMenuOpen} />;
+  else page = <div className="site" id="top"><Header menuOpen={menuOpen} setMenuOpen={setMenuOpen} /><main><Hero /><VehicleSection /><DealsSection /><BenefitsSection /><Testimonials /><AboutSection /><Newsletter /></main><Footer /></div>;
+  return <>{page}<CartDrawer /><CartToast /></>;
+}
 export default App;
