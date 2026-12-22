@@ -66,7 +66,7 @@ export default function Header({ menuOpen, setMenuOpen }) {
       <TopBar />
       <header className="site-header">
         <div className="container header-main">
-          <button className="mobile-menu-button" onClick={() => setMenuOpen(!menuOpen)} aria-label="Toggle navigation">☰</button>
+          <button className="mobile-menu-button" onClick={() => setMenuOpen(!menuOpen)} aria-label="Toggle navigation"><Icon label="Menu" /></button>
           <a className="brand" href="#top" aria-label="Performance Landies home">
             <img src={`${media}plandies-logo.png`} alt="Performance Landies — The Road Ahead" />
           </a>

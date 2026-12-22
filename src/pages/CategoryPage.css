@@ -72,10 +72,9 @@
   font-weight: 650;
   white-space: nowrap;
 }
-.accessories-chips i {
+.accessories-chips .icon {
   color: var(--teal);
-  font-style: normal;
-  font-size: 15px;
+  font-size: 14px;
 }
 .accessories-chips button:hover,
 .accessories-chips button.active {
@@ -83,7 +82,7 @@
   background: var(--teal);
   color: #fff;
 }
-.accessories-chips button.active i {
+.accessories-chips button.active .icon {
   color: #fff;
 }
 .accessories-layout {

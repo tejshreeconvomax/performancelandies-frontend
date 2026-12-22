@@ -1,6 +1,7 @@
 import { useState } from "react";
 import Header from "../components/Header";
 import Footer from "../components/Footer";
+import Icon from "../components/Icon";
 import { getProduct, productsBySlug } from "../data/products";
 import { accessoryProducts } from "./CategoryPage";
 import "./SingleProductPage.css";
@@ -171,7 +172,7 @@ export default function SingleProductPage({ slug, menuOpen, setMenuOpen }) {
                   </button>
                 </div>
                 <button className="sp-add-cart" onClick={() => setAdded(true)}>
-                  🛒 {added ? "Added to Cart" : "Add to Cart"}
+                  <Icon label="Cart" /> {added ? "Added to Cart" : "Add to Cart"}
                 </button>
               </div>
               <div className="sp-secondary-actions">
@@ -179,14 +180,14 @@ export default function SingleProductPage({ slug, menuOpen, setMenuOpen }) {
                 <button
                   onClick={(e) => e.currentTarget.classList.toggle("saved")}
                 >
-                  ♡ &nbsp;Add to Wishlist
+                  <Icon label="Wishlist" /> &nbsp;Add to Wishlist
                 </button>
               </div>
               <div className="sp-trust-grid">
-                <div>♧ &nbsp;1–3 Day Fast Shipping</div>
-                <div>◷ &nbsp;2-Year Warranty</div>
-                <div>▣ &nbsp;Secure Checkout</div>
-                <div>↻ &nbsp;30-Day Easy Returns</div>
+                <div><Icon label="Fast shipping" /> &nbsp;1–3 Day Fast Shipping</div>
+                <div><Icon label="Warranty" /> &nbsp;2-Year Warranty</div>
+                <div><Icon label="Secure checkout" /> &nbsp;Secure Checkout</div>
+                <div><Icon label="Returns" /> &nbsp;30-Day Easy Returns</div>
               </div>
               <div className="sp-meta">
                 <p>SKU: {product.sku}</p>

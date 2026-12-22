@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import Icon from "../components/Icon";
 import "./CategoryPage.css";
 
 // Demo catalog; replace with the WooCommerce/API response when available.
@@ -160,14 +161,14 @@ export const accessoryProducts = [
 const money = (n) =>
   `$${n.toLocaleString("en-AU", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 const quick = [
-  ["All Accessories", "✦"],
-  ["Lighting", "◉"],
-  ["Cargo & Storage", "▣"],
-  ["Camp Kitchen", "♨"],
-  ["Water Systems", "◌"],
-  ["Recovery & Exterior", "⌁"],
-  ["Electrical", "ϟ"],
-  ["Hardware", "⚒"],
+  "All Accessories",
+  "Lighting",
+  "Cargo & Storage",
+  "Camp Kitchen",
+  "Water Systems",
+  "Recovery & Exterior",
+  "Electrical",
+  "Hardware",
 ];
 const brands = ["Front Runner", "Performance Landies", "Cruiser", "Wolf Pack"];
 const fitments = ["Land Rover", "Toyota Landcruiser", "Universal 4x4"];
@@ -377,7 +378,7 @@ export default function CategoryPage({ categoryTitle = "Accessories" }) {
             <span>{filtered.length} products</span>
           </div>
           <div className="accessories-chips">
-            {quick.map(([name, icon]) => (
+            {quick.map((name) => (
               <button
                 key={name}
                 className={chip === name ? "active" : ""}
@@ -386,7 +387,7 @@ export default function CategoryPage({ categoryTitle = "Accessories" }) {
                   setPage(1);
                 }}
               >
-                <i>{icon}</i>
+                <Icon label={name} />
                 {name}
               </button>
             ))}
