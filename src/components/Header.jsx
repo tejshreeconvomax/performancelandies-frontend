@@ -1,0 +1,87 @@
+import Icon from './Icon';
+
+const media = '/media/';
+const categoryPath = (label) => `/?category=${encodeURIComponent(label.toLowerCase().replace(/&/g, 'and').replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, ''))}`;
+
+const navItems = [
+  { label: 'LANDROVER', children: ['Performance', 'Engine', 'Cooling & Heating', 'Fuel & Emissions', 'Brakes', 'Drivetrain', 'Axle Parts', 'Steering & Suspension', 'Body & Chassis', 'Electrical'] },
+  { label: 'RACKS', children: ['Accessories', 'All Roof Racks', 'Canopy/Cap/Trailer Racks', 'Expedition Rails', 'Factory/OEM Rail Roof Racks', 'Pick-up Truck Bed Racks', 'Rack Components', 'Roll Top / Hard Top Rack Kits', 'Slimline II Racks', 'Slimsport Racks', 'Sport Utility Rack Kits', 'Storage', 'Van Racks', 'Vehicle Specific Gear'] },
+  { label: 'RACK ACCESSORIES', children: ['Sport', 'Lighting & Accessories', 'Power Accessories', 'Ladders', 'Water'] },
+  { label: 'LOAD BARS', children: ['Pick-up Bed Load Bar Kits', 'Roof Load Bar Kits'] },
+  { label: 'CAMPING', children: ['Chairs & Tables', 'Tents & Awnings', 'Tools & Other', 'Battery Brackets', 'Recovery'] },
+  { label: 'MERCH' },
+  { label: 'PROTECTION & TRIM' },
+  { label: 'SECOND HAND ITEMS' },
+  { label: 'SPARE WHEEL CARRIERS' },
+  { label: 'SPECIALS' },
+  { label: 'LANDCRUISER' },
+];
+
+function TopBar() {
+  return (
+    <div className="topbar">
+      <div className="container topbar-inner">
+        <div className="utility-highlights">
+          <span><Icon label="Shipping">▣</Icon>Fast Shipping Australia-Wide</span>
+          <span><Icon label="Quality">♢</Icon>Genuine &amp; Quality Parts</span>
+          <span><Icon label="Support">◉</Icon>Expert Support</span>
+        </div>
+        <nav aria-label="Utility navigation">
+          <a href="/about-us">About Us</a>
+          <a href="#testimonials">Testimonials</a>
+          <a href="#footer">Contact Us</a>
+          <a href="#newsletter">Blog</a>
+          <a href="#footer">Wholesale Sign Up</a>
+        </nav>
+      </div>
+    </div>
+  );
+}
+
+function CategoryNav({ menuOpen }) {
+  return (
+    <nav className={`category-nav ${menuOpen ? 'is-open' : ''}`} aria-label="Product categories">
+      <div className="container category-nav-inner">
+        {navItems.map((item) => (
+          <div className="category-item" key={item.label}>
+            <a href={categoryPath(item.label)}>
+              {item.label}{item.children ? <span className="caret">▾</span> : null}
+            </a>
+            {item.children && (
+              <div className={`category-dropdown ${item.children.length > 7 ? 'category-dropdown-wide' : ''}`}>
+                <strong className="category-dropdown-title">Shop {item.label.toLowerCase()}</strong>
+                {item.children.map((child) => <a href={categoryPath(child)} key={child}>{child}</a>)}
+              </div>
+            )}
+          </div>
+        ))}
+      </div>
+    </nav>
+  );
+}
+
+export default function Header({ menuOpen, setMenuOpen }) {
+  return (
+    <>
+      <TopBar />
+      <header className="site-header">
+        <div className="container header-main">
+          <button className="mobile-menu-button" onClick={() => setMenuOpen(!menuOpen)} aria-label="Toggle navigation">☰</button>
+          <a className="brand" href="#top" aria-label="Performance Landies home">
+            <img src={`${media}plandies-logo.png`} alt="Performance Landies — The Road Ahead" />
+          </a>
+          <form className="search-box" onSubmit={(event) => event.preventDefault()} role="search">
+            <input type="search" placeholder="Search Products..." aria-label="Search products" />
+            <button type="submit" aria-label="Submit search"><Icon label="Search">⌕</Icon></button>
+          </form>
+          <div className="header-actions">
+            <a className="phone-link" href="tel:0296791978"><Icon label="Phone">☎</Icon><strong>0296791978</strong></a>
+            <a href="#footer" className="header-icon" aria-label="My account"><Icon label="Account">♙</Icon></a>
+            <a href="#hot-deals" className="header-icon cart-icon" aria-label="Shopping cart"><Icon label="Cart">▣</Icon><span>0</span></a>
+          </div>
+        </div>
+      </header>
+      <CategoryNav menuOpen={menuOpen} />
+    </>
+  );
+}

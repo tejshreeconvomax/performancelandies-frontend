@@ -1,0 +1,68 @@
+import AboutPage from './pages/AboutPage';
+import CategoryPage from './pages/CategoryPage';
+import SingleProductPage from './pages/SingleProductPage';
+import { useEffect, useMemo, useState } from 'react';
+import './App.css';
+import Header from './components/Header';
+import Footer from './components/Footer';
+import Icon from './components/Icon';
+
+const media = '/media/';
+const vehicles = [
+  { name: 'Defender', image: 'defender.jpeg', detail: 'Built for the long way round' },
+  { name: 'Discovery', image: 'about-1.jpg', detail: 'Adventure, better equipped' },
+  { name: 'Range Rover', image: 'about-2.jpg', detail: 'Capability with composure' },
+  { name: 'Freelander', image: 'about-3.jpg', detail: 'Ready for the weekend' },
+];
+const products = [
+  { name: 'Ute Canopy or Trailer with OEM Rack Kit', price: '1,389.09', image: 'frontrunner-bsac003-1.jpg', rating: '4.9', ratingCount: '24' },
+  { name: 'Ute Canopy or Trailer Slimline II Rack Kit', price: '2,805.45', image: 'frontrunner-bsac008-12.jpg', rating: '4.9', ratingCount: '37' },
+  { name: 'Pickup Truck Canopy Rack Kit', price: '1,584.55', image: 'frontrunner-bsac008-14.jpg', rating: '4.8', ratingCount: '18' },
+  { name: 'Ute Canopy or Trailer with OEM Rack Kit', price: '1,125.45', image: 'frontrunner-bsac008-15.jpg', rating: '4.9', ratingCount: '29' },
+  { name: 'Defender Gullwing Box Shelf', price: '144.55', image: 'frontrunner-bsac008-16_1.jpg', rating: '4.9', ratingCount: '16' },
+];
+const heroSlides = [
+  { eyebrow: "AUSTRALIA'S SPECIALIST IN", title: 'Land Rover Parts & Accessories', copy: 'Quality parts, expert support and all-road performance for your Land Rover.', image: 'defender.jpeg' },
+  { eyebrow: 'GET MORE FROM EVERY TRIP', title: 'Built for the road ahead', copy: 'Roof racks, protection and touring gear selected for Australian conditions.', image: 'about-3.jpg' },
+];
+const benefits = [['✧', '30+ Years', 'of Experience'], ['⚒', 'High-Quality', 'Parts & Accessories'], ['⌁', 'Proudly Serving', 'Customers Australia-Wide'], ['♧', 'Trusted by', 'Land Rover Owners']];
+
+function Hero() {
+  const [activeSlide, setActiveSlide] = useState(0); const slide = heroSlides[activeSlide];
+  useEffect(() => { const timer = window.setInterval(() => setActiveSlide((current) => (current + 1) % heroSlides.length), 6500); return () => window.clearInterval(timer); }, []);
+  return <section className="hero" aria-label="Featured offers">{heroSlides.map((item, index) => <div key={item.title} className={`hero-image ${index === activeSlide ? 'is-active' : ''}`} style={{ backgroundImage: `url(${media}${item.image})` }} />)}<div className="hero-overlay" /><div className="container hero-content"><p className="eyebrow">{slide.eyebrow}</p><h1>{slide.title}</h1><p className="hero-copy">{slide.copy}</p><div className="hero-proof"><span><Icon label="Quality">✧</Icon> Genuine<br />quality parts</span><span><Icon label="Delivery">⌁</Icon> Fast<br />Australia-wide shipping</span><span><Icon label="Advice">⚒</Icon> Expert<br />advice &amp; support</span></div><a className="button button-orange" href="#vehicles">Shop by Vehicle <span>→</span></a></div><div className="hero-dots" aria-label="Hero slides">{heroSlides.map((item, index) => <button key={item.title} className={index === activeSlide ? 'is-active' : ''} onClick={() => setActiveSlide(index)} aria-label={`Show slide ${index + 1}`} />)}</div></section>;
+}
+
+function SectionHeading({ title }) { return <div className="section-heading"><span className="heading-rule" /><h2>{title}</h2><span className="heading-rule" /></div>; }
+
+function VehicleSection() {
+  return <section className="section vehicles-section" id="vehicles"><div className="container"><SectionHeading title="Shop by Vehicle" /><div className="vehicle-grid">{vehicles.map((vehicle) => <a className="vehicle-card" href="#hot-deals" key={vehicle.name}><div className="vehicle-card-image"><img src={`${media}${vehicle.image}`} alt={vehicle.name} loading="lazy" /></div><div className="vehicle-card-copy"><h3>{vehicle.name}</h3><span aria-hidden="true">→</span></div></a>)}</div></div></section>;
+}
+
+function ProductCard({ product }) {
+  return <article className="product-card"><div className="product-image"><img src={`${media}${product.image}`} alt={product.name} loading="lazy" /><button className="heart-button" aria-label={`Save ${product.name}`}>♡</button></div><div className="product-info"><h3>{product.name}</h3><div className="rating" aria-label={`${product.rating} out of 5 stars`}><span>★★★★★</span><small>({product.ratingCount})</small></div><div className="price-row"><strong>${product.price}</strong><button className="cart-button" aria-label={`Add ${product.name} to cart`}>▣</button></div></div></article>;
+}
+
+function DealsSection() {
+  const [activeTab, setActiveTab] = useState('Top Rated'); const [offset, setOffset] = useState(0); const tabs = ['Top Rated', 'Best Selling', 'Specials'];
+  const visibleProducts = useMemo(() => [...products.slice(offset), ...products.slice(0, offset)], [offset]);
+  return <section className="section deals-section" id="hot-deals"><div className="container deals-container"><div className="deals-heading"><div><h2>Hot Deals</h2></div><div className="deal-tabs" role="tablist">{tabs.map((tab) => <button key={tab} className={activeTab === tab ? 'is-active' : ''} onClick={() => setActiveTab(tab)} role="tab" aria-selected={activeTab === tab}>{tab}</button>)}</div></div><div className="product-slider-wrap"><button className="slider-arrow slider-arrow-left" onClick={() => setOffset((current) => (current - 1 + products.length) % products.length)} aria-label="Previous products">‹</button><div className="product-grid">{visibleProducts.slice(0, 4).map((product) => <ProductCard product={product} key={product.name} />)}</div><button className="slider-arrow slider-arrow-right" onClick={() => setOffset((current) => (current + 1) % products.length)} aria-label="Next products">›</button></div><div className="slider-pips" aria-hidden="true">{products.map((product, index) => <span key={product.name} className={index === offset ? 'is-active' : ''} />)}</div></div></section>;
+}
+
+function BenefitsSection() { return <section className="benefits-section"><div className="container"><h2>Why Shop with Performance Landies?</h2><div className="benefit-grid">{benefits.map(([icon, title, copy]) => <div className="benefit" key={title}><Icon label={title}>{icon}</Icon><div><strong>{title}</strong><span>{copy}</span></div></div>)}</div></div></section>; }
+
+function Testimonials() {
+  const testimonials = [{ name: 'Peter Derrick', quote: 'Recently I purchased a TD5 Modified Injector Harness from you and wanted to congratulate you on a wonderful product.', detail: 'Since fitting the new harness the tell-tale drips have disappeared. A quality product backed by people who know Land Rovers.' }, { name: 'Sarah M.', quote: 'The advice was spot on and the rack arrived quickly. Everything fitted perfectly first time.', detail: 'Great service from a team that understands how we use our vehicles in the real world.' }];
+  const [active, setActive] = useState(0); const testimonial = testimonials[active];
+  return <section className="testimonials-section" id="testimonials"><div className="testimonial-overlay" /><div className="container testimonial-inner"><button className="testimonial-arrow" onClick={() => setActive((current) => (current - 1 + testimonials.length) % testimonials.length)} aria-label="Previous testimonial">‹</button><article className="testimonial-card"><div className="quote-mark">“</div><p className="testimonial-quote">{testimonial.quote}</p><p className="testimonial-detail">{testimonial.detail}</p><div className="stars">★★★★★</div><strong>{testimonial.name}</strong></article><button className="testimonial-arrow" onClick={() => setActive((current) => (current + 1) % testimonials.length)} aria-label="Next testimonial">›</button></div></section>;
+}
+
+function AboutSection() { return <section className="section about-section" id="about"><div className="container about-grid"><div className="about-image-frame"><img src={`${media}about-1.jpg`} alt="Land Rover Defender on an Australian road" loading="lazy" /></div><div className="about-copy"><p className="eyebrow">The road ahead</p><h2>About Performance Landies</h2><p>With over 30 years of experience, Performance Landies is a trusted Australian source for Land Rover parts and accessories. We supply genuine and quality aftermarket products, expert advice and reliable service to keep your Land Rover performing at its best.</p><a className="button button-outline" href="/about-us">Learn More <span>→</span></a></div></div></section>; }
+
+function Newsletter() {
+  const [email, setEmail] = useState(''); const [submitted, setSubmitted] = useState(false); const submit = (event) => { event.preventDefault(); if (email.trim()) setSubmitted(true); };
+  return <section className="newsletter" id="newsletter"><div className="container newsletter-grid"><div className="newsletter-block"><Icon label="Email">✉</Icon><div><p className="eyebrow">Exclusive discounts</p><h2>Stay Connected</h2><p>Subscribe to our news and get a 10% discount coupon!</p><form onSubmit={submit}><input type="email" value={email} onChange={(event) => { setEmail(event.target.value); setSubmitted(false); }} placeholder="Enter your email address" aria-label="Email address" required /><button type="submit">{submitted ? 'Subscribed' : 'Subscribe'}</button></form></div></div><div className="social-block"><p className="eyebrow">Join us in the group</p><h2>Get Social</h2><p>Follow along for product news, promotions and offers.</p><div className="social-links"><a href="https://www.facebook.com/performancelandies" aria-label="Facebook">f</a><a href="https://www.instagram.com/performancelandies/" aria-label="Instagram">◎</a></div></div></div></section>;
+}
+
+function App(){const [menuOpen,setMenuOpen]=useState(false);const pathname=window.location.pathname;const params=new URLSearchParams(window.location.search);const isAboutPage=pathname==='/about-us'||window.location.hash==='#about-us';const productMatch=pathname.match(/^\/product\/([^/]+)\/?$/);const productSlug=productMatch?.[1]||params.get('product');const categoryMatch=pathname.match(/^\/(?:category|product-category)\/([^/]+)\/?$/);const categorySlug=categoryMatch?.[1]||(pathname==='/accessories'?'accessories':params.get('category'));const categoryTitle=categorySlug?decodeURIComponent(categorySlug).replace(/-/g,' ').replace(/\b\w/g,char=>char.toUpperCase()):'';if(productSlug)return <SingleProductPage slug={productSlug} menuOpen={menuOpen} setMenuOpen={setMenuOpen}/>;if(categorySlug)return <div className="site category-site" id="top"><Header menuOpen={menuOpen} setMenuOpen={setMenuOpen}/><CategoryPage categoryTitle={categoryTitle}/><Footer/></div>;if(isAboutPage)return <AboutPage menuOpen={menuOpen} setMenuOpen={setMenuOpen}/>;return <div className="site" id="top"><Header menuOpen={menuOpen} setMenuOpen={setMenuOpen}/><main><Hero/><VehicleSection/><DealsSection/><BenefitsSection/><Testimonials/><AboutSection/><Newsletter/></main><Footer/></div>}
+export default App;
