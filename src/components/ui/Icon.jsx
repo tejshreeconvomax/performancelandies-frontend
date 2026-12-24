@@ -6,6 +6,7 @@ const iconPaths = {
   phone: ['M6.6 3.5 9 3l2 4-2 1.6a14 14 0 0 0 6.4 6.4L17 13l4 2-.5 2.4a3 3 0 0 1-3.3 2.5A17 17 0 0 1 4.1 6.8a3 3 0 0 1 2.5-3.3Z'],
   account: ['M20 21a8 8 0 0 0-16 0', 'M12 13a5 5 0 1 0 0-10 5 5 0 0 0 0 10Z'],
   cart: ['M3 4h2l2.2 11h10.9l2.1-8H6', 'M9 20a1 1 0 1 0 0-2 1 1 0 0 0 0 2Z', 'M17 20a1 1 0 1 0 0-2 1 1 0 0 0 0 2Z'],
+  shoppingBag: ['M5 8h14l1 13H4L5 8Z', 'M9 9V6a3 3 0 0 1 6 0v3'],
   email: ['M3 5h18v14H3z', 'm3 6 9 7 9-7'],
   location: ['M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0Z', 'M12 12.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5Z'],
   clock: ['M20 12a8 8 0 1 1-16 0 8 8 0 0 1 16 0Z', 'M12 7v5l3 2'],
@@ -40,6 +41,7 @@ function iconFor(label = '') {
   if (value.includes('phone')) return 'phone';
   if (value.includes('account')) return 'account';
   if (value.includes('cart')) return 'cart';
+  if (value.includes('shopping bag')) return 'shoppingBag';
   if (value.includes('email')) return 'email';
   if (value.includes('menu') || value.includes('navigation')) return 'menu';
   if (value.includes('wishlist') || value.includes('save')) return 'heart';

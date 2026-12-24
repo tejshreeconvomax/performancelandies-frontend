@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
 import Icon from "../../components/ui/Icon";
 import { useCart } from "../../components/cart/CartContext";
+import { useWishlist } from "../../components/wishlist/WishlistContext";
 import "./CategoryPage.css";
 
 // Demo catalog; replace with the WooCommerce/API response when available.
@@ -186,6 +187,7 @@ function Check({ label, count, checked, onChange }) {
 
 export default function CategoryPage({ categoryTitle = "Accessories" }) {
   const { addItem } = useCart();
+  const { isSaved, toggleWishlist } = useWishlist();
   const [chip, setChip] = useState("All Accessories"),
     [availability, setAvailability] = useState(["In stock", "On backorder"]),
     [cats, setCats] = useState([]),
@@ -196,8 +198,7 @@ export default function CategoryPage({ categoryTitle = "Accessories" }) {
     [sort, setSort] = useState("default"),
     [view, setView] = useState("grid"),
     [page, setPage] = useState(1),
-    [drawer, setDrawer] = useState(false),
-    [saved, setSaved] = useState([]);
+    [drawer, setDrawer] = useState(false);
   const toggle = (arr, set, value) =>
     set(arr.includes(value) ? arr.filter((x) => x !== value) : [...arr, value]);
   const filtered = useMemo(
@@ -468,9 +469,10 @@ export default function CategoryPage({ categoryTitle = "Accessories" }) {
                       {p.status}
                     </span>
                     <button
-                      className={saved.includes(p.id) ? "saved" : ""}
-                      aria-label={`Save ${p.name}`}
-                      onClick={() => toggle(saved, setSaved, p.id)}
+                      className={isSaved(p.id) ? "saved" : ""}
+                      aria-label={`${isSaved(p.id) ? "Remove" : "Save"} ${p.name} ${isSaved(p.id) ? "from" : "to"} wishlist`}
+                      aria-pressed={isSaved(p.id)}
+                      onClick={() => toggleWishlist(p)}
                     >
                       ♡
                     </button>

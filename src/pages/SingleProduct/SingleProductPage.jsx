@@ -3,6 +3,7 @@ import Header from "../../components/layout/Header";
 import Footer from "../../components/layout/Footer";
 import Icon from "../../components/ui/Icon";
 import { useCart } from "../../components/cart/CartContext";
+import { useWishlist } from "../../components/wishlist/WishlistContext";
 import { getProduct, productsBySlug } from "../../data/products";
 import { accessoryProducts } from "../Category/CategoryPage";
 import "./SingleProductPage.css";
@@ -44,6 +45,7 @@ function ProductCard({ product }) {
 
 export default function SingleProductPage({ slug, menuOpen, setMenuOpen }) {
   const { addItem } = useCart();
+  const { isSaved, toggleWishlist } = useWishlist();
   const baseProduct = getProduct(slug);
   const demoProduct = accessoryProducts.find(
     (item) => String(item.id) === String(slug),
@@ -180,9 +182,11 @@ export default function SingleProductPage({ slug, menuOpen, setMenuOpen }) {
               <div className="sp-secondary-actions">
                 <button onClick={() => setAdded(false)}>Buy Now</button>
                 <button
-                  onClick={(e) => e.currentTarget.classList.toggle("saved")}
+                  className={isSaved(product.id) ? "saved" : ""}
+                  aria-pressed={isSaved(product.id)}
+                  onClick={() => toggleWishlist(product)}
                 >
-                  <Icon label="Wishlist" /> &nbsp;Add to Wishlist
+                  <Icon label="Wishlist" /> &nbsp;{isSaved(product.id) ? "Saved to Wishlist" : "Add to Wishlist"}
                 </button>
               </div>
               <div className="sp-trust-grid">
@@ -192,8 +196,8 @@ export default function SingleProductPage({ slug, menuOpen, setMenuOpen }) {
                 <div><Icon label="Returns" /> &nbsp;30-Day Easy Returns</div>
               </div>
               <div className="sp-meta">
-                <p>SKU: {product.sku}</p>
-                <p>Categories: {product.categories.join(", ")}</p>
+                <p><strong>SKU</strong><span>{product.sku}</span></p>
+                <p><strong>Categories</strong><span>{product.categories.join(", ")}</span></p>
               </div>
             </div>
           </section>

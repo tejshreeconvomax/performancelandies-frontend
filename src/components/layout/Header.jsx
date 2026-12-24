@@ -1,5 +1,8 @@
 import Icon from '../ui/Icon';
 import { useCart } from '../cart/CartContext';
+import { useWishlist } from '../wishlist/WishlistContext';
+import shoppingCartImage from '../../assets/shopping-cart.png';
+import wishlistImage from '../../assets/wishlist.png';
 
 const media = '/media/';
 const categoryPath = (label) => `/?category=${encodeURIComponent(label.toLowerCase().replace(/&/g, 'and').replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, ''))}`;
@@ -63,6 +66,7 @@ function CategoryNav({ menuOpen }) {
 
 export default function Header({ menuOpen, setMenuOpen }) {
   const { itemCount, openCart, isOpen } = useCart();
+  const { count: wishlistCount } = useWishlist();
   return (
     <>
       <TopBar />
@@ -79,7 +83,8 @@ export default function Header({ menuOpen, setMenuOpen }) {
           <div className="header-actions">
             <a className="phone-link" href="tel:0296791978"><Icon label="Phone">☎</Icon><strong>0296791978</strong></a>
             <a href="#footer" className="header-icon" aria-label="My account"><Icon label="Account">♙</Icon></a>
-            <button type="button" onClick={openCart} className="header-icon cart-icon" aria-label={`Open cart, ${itemCount} items`} aria-expanded={isOpen}><Icon label="Cart" /><span>{itemCount}</span></button>
+            <a href="/wishlist" className="header-icon wishlist-header-icon" aria-label={`Wishlist, ${wishlistCount} saved products`}><img src={wishlistImage} alt="" />{wishlistCount > 0 && <span>{wishlistCount}</span>}</a>
+            <button type="button" onClick={openCart} className="header-icon cart-icon" aria-label={`Open cart, ${itemCount} items`} aria-expanded={isOpen}><img src={shoppingCartImage} alt="" /><span>{itemCount}</span></button>
           </div>
         </div>
       </header>
