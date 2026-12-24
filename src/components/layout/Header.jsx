@@ -34,7 +34,7 @@ function TopBar() {
           <a href="/about-us">About Us</a>
           <a href="#testimonials">Testimonials</a>
           <a href="/contact-us">Contact Us</a>
-          <a href="#newsletter">Blog</a>
+          <a href="/blog">Blog</a>
           <a href="#footer">Wholesale Sign Up</a>
         </nav>
       </div>

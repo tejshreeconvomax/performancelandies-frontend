@@ -2,7 +2,8 @@ import Icon from '../ui/Icon';
 const media = '/media/';
 
 function FooterColumn({ title, links }) {
-  return <div className="footer-column"><h3>{title}</h3>{links.map((link) => <a href={link === 'Wish list' ? '/wishlist' : '#top'} key={link}>{link}</a>)}</div>;
+  const hrefFor = (link) => link === 'Wish list' ? '/wishlist' : link === 'Blog' ? '/blog' : link === 'About Us' ? '/about-us' : '#top';
+  return <div className="footer-column"><h3>{title}</h3>{links.map((link) => <a href={hrefFor(link)} key={link}>{link}</a>)}</div>;
 }
 
 function FooterContactIcon({ type }) {

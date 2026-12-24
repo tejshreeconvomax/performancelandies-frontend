@@ -1,0 +1,68 @@
+const blogPosts = [
+  {
+    slug: 'benefits-of-a-heavy-duty-rear-axle-kit-modification-on-your-defender',
+    title: 'Benefits of a Heavy Duty Rear Axle Kit Modification on Your Defender',
+    category: 'Defender upgrades',
+    date: 'January 7, 2026',
+    readTime: '5 min read',
+    image: 'about-1.jpg',
+    excerpt: 'A stronger rear axle can bring confidence to a Defender that regularly carries touring loads, tows, or spends time off the bitumen.',
+    intro: 'A rear axle works hard in a Defender, especially when the vehicle carries extra equipment, tows a trailer, or tackles rough tracks. A heavy-duty axle kit can add strength where those jobs place the greatest demand.',
+    sections: [
+      { heading: 'More strength for demanding use', paragraphs: ['Heavy-duty kits use stronger axle shafts and supporting components to better handle torque, impacts, and repeated load. That extra reserve can be useful when a vehicle is set up for touring or regular off-road travel.'] },
+      { heading: 'Support for loads and towing', paragraphs: ['Carrying camping gear or towing puts additional work through the driveline. A correctly selected axle upgrade can improve durability under those conditions and help reduce the risk of premature wear or failure.'] },
+      { heading: 'A better match for off-road builds', paragraphs: ['Large tyres, a suspension lift, and increased traction can raise the forces acting on axle components. An upgraded axle may be part of a balanced build, alongside suitable wheels, tyres, gearing, and suspension.'] },
+      { heading: 'Choose the setup around your Defender', paragraphs: ['Some kits offer different gear ratios or differential options. The right combination depends on the model, engine, tyre size, load, and how the vehicle is driven. Confirm compatibility and installation requirements before ordering; professional fitting is recommended for driveline work.'] },
+    ],
+  },
+  {
+    slug: 'benefits-of-upgrading-your-steering-damper-on-your-defender',
+    title: 'Benefits of Upgrading Your Steering Damper on Your Defender',
+    category: 'Steering & suspension',
+    date: 'January 7, 2026',
+    readTime: '4 min read',
+    image: 'about-2.jpg',
+    excerpt: 'The right steering damper can help settle wheel movement and make a Defender feel more composed on rough roads and tracks.',
+    intro: 'A steering damper controls unwanted movement through the steering system. If your Defender sees corrugations, ruts, rocks, or heavier tyres, a suitable upgrade can help make steering feel steadier and more predictable.',
+    sections: [
+      { heading: 'Calmer steering over rough ground', paragraphs: ['A quality damper helps reduce vibration and sudden kickback through the steering wheel when the front wheels meet uneven terrain. This can make a long stretch of rough road easier to manage.'] },
+      { heading: 'More control, less effort', paragraphs: ['By helping absorb impacts, an upgraded damper can support more controlled handling and reduce the effort needed to keep the vehicle settled. The result depends on the vehicle’s condition, tyre setup, and the damper selected.'] },
+      { heading: 'Support for off-road driving', paragraphs: ['Ruts, rocks, and side slopes can all disturb the steering. A correctly matched damper can help manage those inputs, while also reducing repeated shock loads on other steering components.'] },
+      { heading: 'Check the whole steering system', paragraphs: ['A damper cannot correct worn joints, poor alignment, or loose components. Inspect the steering system first, then choose a damper that suits your Defender model and intended use. Ask a qualified workshop if you are unsure about fitment.'] },
+    ],
+  },
+  {
+    slug: 'benefits-of-upgrading-your-intercooler-hoses-on-your-defender',
+    title: 'Benefits of Upgrading Your Intercooler Hoses on Your Defender',
+    category: 'Engine & cooling',
+    date: 'January 7, 2026',
+    readTime: '4 min read',
+    image: 'frontrunner-bsac008-12.jpg',
+    excerpt: 'Quality intercooler hoses are built to handle heat and boost pressure, helping protect a turbocharged engine from leaks and hose failures.',
+    intro: 'Intercooler hoses carry pressurised air through a hot engine bay. On a turbocharged Defender, a well-made hose kit can improve durability and help maintain reliable airflow under demanding conditions.',
+    sections: [
+      { heading: 'Durability in a hot engine bay', paragraphs: ['Silicone and reinforced hose constructions are designed to resist heat, pressure, and wear. A sound hose kit can help reduce the chance of cracks, leaks, or a hose failing when the engine is working hard.'] },
+      { heading: 'Better support for boost pressure', paragraphs: ['Turbocharged engines create boost pressure that places the hoses under load. Reinforced hoses are designed to resist swelling and hold their shape, helping keep the air path secure.'] },
+      { heading: 'Smooth airflow and a tidy finish', paragraphs: ['Some replacement kits use smoother internal passages that can reduce restrictions in the air path. Many are also available in different colours, giving the engine bay a more considered finish.'] },
+      { heading: 'Match the kit to your engine', paragraphs: ['Hose shape, connection points, and pressure requirements vary by Defender model and engine. Check the exact fitment and inspect clamps and adjoining parts during installation. A hose upgrade should complement a healthy, correctly tuned engine.'] },
+    ],
+  },
+  {
+    slug: 'height-kits',
+    title: 'Height Kits: More Control Over Your Defender’s Air Suspension',
+    category: 'Suspension & touring',
+    date: 'January 8, 2026',
+    readTime: '3 min read',
+    image: 'defender.jpeg',
+    excerpt: 'An electronic air-suspension controller can make it easier to select a useful ride height for tracks, high-crown roads, and everyday access.',
+    intro: 'An electronic air-suspension height controller such as Llams gives the driver more choice over ride height. It can be useful when a Defender needs extra clearance on uneven tracks, or a lower setting for road manners and easier access.',
+    sections: [
+      { heading: 'Choose a height for the road ahead', paragraphs: ['The controller allows the driver to select off-road and high-speed height settings when conditions call for them. This gives more flexibility than relying only on the standard height changes.'] },
+      { heading: 'Extra clearance on rough tracks', paragraphs: ['A modest 30 mm lift can provide more clearance before the suspension reaches its bump stops. That can improve comfort on rough surfaces and help when travelling over high-crown outback roads.'] },
+      { heading: 'A lower setting for road and access', paragraphs: ['A high-speed lowered setting can help the vehicle feel more composed on-road. Used with Access mode, a lower ride height can also make it easier for passengers to get in and out.'] },
+      { heading: 'Confirm compatibility before fitting', paragraphs: ['Height-control products are model-specific and must suit the vehicle’s air-suspension system. Check fitment and installation details for your exact Defender before ordering.'] },
+    ],
+  },
+];
+
+export default blogPosts;
