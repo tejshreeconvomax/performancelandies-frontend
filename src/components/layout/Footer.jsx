@@ -23,7 +23,7 @@ export default function Footer() {
           <p className="footer-description">Precision-engineered parts, accessories and expert support for Australian Land Rover enthusiasts.</p>
         </div>
         <FooterColumn title="My account" links={['Sign in', 'Create account', 'Orders', 'Wish list', 'Comparison list']} />
-        <FooterColumn title="Shop" links={['About Us', 'Blog', 'Testimonials', 'Reward points', 'Gift certificates', 'Sitemap']} />
+        <FooterColumn title="Shop" links={['About Us', 'Blog', 'Reward points', 'Gift certificates', 'Sitemap']} />
         <div className="footer-support-column">
           <h3>Create Order &amp; Support</h3>
           <a href="#top">Delivery and payment</a>

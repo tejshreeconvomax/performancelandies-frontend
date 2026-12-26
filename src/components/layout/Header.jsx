@@ -32,7 +32,6 @@ function TopBar() {
         </div>
         <nav aria-label="Utility navigation">
           <a href="/about-us">About Us</a>
-          <a href="#testimonials">Testimonials</a>
           <a href="/contact-us">Contact Us</a>
           <a href="/blog">Blog</a>
           <a href="#footer">Wholesale Sign Up</a>
