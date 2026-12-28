@@ -16,7 +16,7 @@ export default function Footer() {
     <footer className="footer" id="footer">
       <div className="container footer-grid">
         <div className="footer-brand-column">
-          <a className="footer-brand" href="#top" aria-label="Performance Landies home">
+          <a className="footer-brand" href="/" aria-label="Performance Landies home">
             <img src={`${media}plandies-logo.png`} alt="Performance Landies" />
             <span>Specialist parts &amp; upgrades</span>
           </a>

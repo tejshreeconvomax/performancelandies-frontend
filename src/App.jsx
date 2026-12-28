@@ -13,6 +13,7 @@ import { useCart } from './components/cart/CartContext';
 import { useWishlist } from './components/wishlist/WishlistContext';
 import WishlistPage from './pages/Wishlist/WishlistPage';
 import BlogPage from './pages/Blog/BlogPage';
+import SearchPage from './pages/Search/SearchPage';
 import './components/cart/CartExperience.css';
 
 const media = '/media/';
@@ -91,6 +92,7 @@ function App() {
   const isContactPage = pathname === '/contact-us' || pathname === '/contact';
   const isCheckoutPage = pathname === '/checkout';
   const isWishlistPage = pathname === '/wishlist';
+  const isSearchPage = pathname === '/search';
   const blogMatch = pathname.match(/^\/blog(?:\/([^/]+))?\/?$/);
   const productMatch = pathname.match(/^\/product\/([^/]+)\/?$/);
   const productSlug = productMatch?.[1] || params.get('product');
@@ -102,6 +104,7 @@ function App() {
   if (productSlug) page = <SingleProductPage slug={productSlug} menuOpen={menuOpen} setMenuOpen={setMenuOpen} />;
   else if (isCheckoutPage) page = <CheckoutPage menuOpen={menuOpen} setMenuOpen={setMenuOpen} />;
   else if (isWishlistPage) page = <div className="site" id="top"><Header menuOpen={menuOpen} setMenuOpen={setMenuOpen} /><WishlistPage /><Footer /></div>;
+  else if (isSearchPage) page = <div className="site" id="top"><Header menuOpen={menuOpen} setMenuOpen={setMenuOpen} /><SearchPage query={params.get('q') || ''} /><Footer /></div>;
   else if (blogMatch) page = <div className="site" id="top"><Header menuOpen={menuOpen} setMenuOpen={setMenuOpen} /><BlogPage slug={blogMatch[1]} /><Footer /></div>;
   else if (isContactPage) page = <ContactPage menuOpen={menuOpen} setMenuOpen={setMenuOpen} />;
   else if (categorySlug) page = <div className="site category-site" id="top"><Header menuOpen={menuOpen} setMenuOpen={setMenuOpen} /><CategoryPage categoryTitle={categoryTitle} /><Footer /></div>;
