@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import Icon from '../ui/Icon';
 import { useCart } from '../cart/CartContext';
 import { useWishlist } from '../wishlist/WishlistContext';
@@ -73,18 +74,36 @@ function CategoryNav({ menuOpen }) {
 export default function Header({ menuOpen, setMenuOpen }) {
   const { itemCount, openCart, isOpen } = useCart();
   const { count: wishlistCount } = useWishlist();
+  const [searchQuery, setSearchQuery] = useState(new URLSearchParams(window.location.search).get('q') || '');
+  const [searchOpen, setSearchOpen] = useState(false);
+  const searchMatches = searchQuery.trim() ? searchProducts(searchQuery).slice(0, 6) : [];
+  const submitSearch = (event) => {
+    event.preventDefault();
+    const query = searchQuery.trim();
+    if (query) window.location.href = `/search?q=${encodeURIComponent(query)}`;
+  };
   return (
     <>
       <TopBar />
       <header className="site-header">
         <div className="container header-main">
           <button className="mobile-menu-button" onClick={() => setMenuOpen(!menuOpen)} aria-label="Toggle navigation"><Icon label="Menu" /></button>
-          <a className="brand" href="#top" aria-label="Performance Landies home">
+          <a className="brand" href="/" aria-label="Performance Landies home">
             <img src={`${media}plandies-logo.png`} alt="Performance Landies — The Road Ahead" />
           </a>
           <form className="search-box" action="/shop" role="search">
             <input type="search" name="search" defaultValue={new URLSearchParams(window.location.search).get('search') || ''} maxLength={100} required placeholder="Search Products..." aria-label="Search products" />
             <button type="submit" aria-label="Submit search"><Icon label="Search">⌕</Icon></button>
+            {searchOpen && searchQuery.trim() && <div className="search-suggestions" aria-label="Product suggestions">
+              {searchMatches.length ? <>
+                {searchMatches.map((product) => <a className="search-suggestion" href={product.url} key={`${product.id}-${product.sku}`} onClick={() => setSearchOpen(false)}>
+                  <img src={`${media}${product.image}`} alt="" />
+                  <span className="search-suggestion-copy"><strong>{product.name}</strong><small>SKU {product.sku || 'Not listed'}</small></span>
+                  <b>{formatPrice(product.price)}</b>
+                </a>)}
+                <button type="submit" className="search-all-results">See all {searchProducts(searchQuery).length} results <span aria-hidden="true">→</span></button>
+              </> : <div className="search-no-suggestions">No products match “{searchQuery}”. Try a product name or SKU.</div>}
+            </div>}
           </form>
           <div className="header-actions">
             <a className="phone-link" href="tel:0296791978"><Icon label="Phone">☎</Icon><strong>0296791978</strong></a>

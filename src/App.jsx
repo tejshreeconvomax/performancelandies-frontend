@@ -116,6 +116,7 @@ function App() {
   const isContactPage = pathname === '/contact-us' || pathname === '/contact';
   const isCheckoutPage = pathname === '/checkout';
   const isWishlistPage = pathname === '/wishlist';
+  const isSearchPage = pathname === '/search';
   const blogMatch = pathname.match(/^\/blog(?:\/([^/]+))?\/?$/);
   const productMatch = pathname.match(/^\/product\/([^/]+)\/?$/);
   const productSlug = productMatch ? decodeURIComponent(productMatch[1]) : params.get('product');
@@ -128,6 +129,7 @@ function App() {
   if (productSlug) page = <SingleProductPage slug={productSlug} menuOpen={menuOpen} setMenuOpen={setMenuOpen} />;
   else if (isCheckoutPage) page = <CheckoutPage menuOpen={menuOpen} setMenuOpen={setMenuOpen} />;
   else if (isWishlistPage) page = <div className="site" id="top"><Header menuOpen={menuOpen} setMenuOpen={setMenuOpen} /><WishlistPage /><Footer /></div>;
+  else if (isSearchPage) page = <div className="site" id="top"><Header menuOpen={menuOpen} setMenuOpen={setMenuOpen} /><SearchPage query={params.get('q') || ''} /><Footer /></div>;
   else if (blogMatch) page = <div className="site" id="top"><Header menuOpen={menuOpen} setMenuOpen={setMenuOpen} /><BlogPage slug={blogMatch[1]} /><Footer /></div>;
   else if (isContactPage) page = <ContactPage menuOpen={menuOpen} setMenuOpen={setMenuOpen} />;
   else if (categorySlug || isShopPage) page = <div className="site category-site" id="top"><Header menuOpen={menuOpen} setMenuOpen={setMenuOpen} /><CategoryPage categorySlug={categorySlug} subcategorySlug={subcategorySlug} search={params.get('search') || ''} /><Footer /></div>;

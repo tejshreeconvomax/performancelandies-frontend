@@ -52,16 +52,27 @@ button { cursor: pointer; }
 .utility-highlights span + span { border-left: 1px solid rgba(255,255,255,.24); padding-left: 25px; }
 .utility-highlights .icon { color: var(--orange); font-size: var(--icon-sm); }
 
-.site-header { background: var(--white); }
+.site-header { position: relative; z-index: 10; background: var(--white); }
 .header-main { min-height: 102px; display: grid; grid-template-columns: 180px minmax(460px, 1fr) auto; align-items: center; gap: 38px; }
 .mobile-menu-button { display: none; align-items: center; justify-content: center; width: 42px; height: 42px; border: 0; background: transparent; color: var(--ink); font-size: var(--type-3xl); line-height: 1; }
 .mobile-menu-button:hover { color: var(--orange); }
 .brand { width: 176px; display: block; }
 .brand img { width: 100%; height: auto; display: block; }
-.search-box { width: 100%; min-height: 46px; display: flex; overflow: hidden; background: #f5f6f7; border: 1px solid #cfd4d8; border-radius: 9px; box-shadow: 0 2px 5px rgba(16,23,29,.08); }
-.search-box input { flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; color: var(--ink); padding: 0 16px; }
+.search-box { position: relative; width: 100%; min-height: 46px; display: flex; background: #f5f6f7; border: 1px solid #cfd4d8; border-radius: 9px; box-shadow: 0 2px 5px rgba(16,23,29,.08); }
+.search-box input { flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; color: var(--ink); padding: 0 16px; border-radius: 8px 0 0 8px; }
 .search-box input::placeholder { color: #7b838a; }
-.search-box button { width: 56px; border: 0; background: var(--orange); color: white; font-size: var(--type-3xl); line-height: 1; }
+.search-box > button[type="submit"] { width: 56px; flex: 0 0 56px; border: 0; border-radius: 0 8px 8px 0; background: var(--orange); color: white; font-size: var(--type-3xl); line-height: 1; }
+.search-suggestions { position: absolute; z-index: 30; top: calc(100% + 8px); left: 0; width: min(560px, calc(100vw - 32px)); max-height: min(480px, 72vh); overflow-y: auto; border: 1px solid #dce1e3; border-radius: 10px; background: #fff; box-shadow: 0 18px 40px rgba(16,23,29,.2); }
+.search-suggestion { display: flex; align-items: center; gap: 12px; min-height: 70px; padding: 9px 13px; border-bottom: 1px solid #edf0f1; }
+.search-suggestion:hover, .search-suggestion:focus-visible { background: #fff6f1; }
+.search-suggestion > img { width: 52px; height: 50px; flex: 0 0 52px; border-radius: 6px; background: #f1f3f3; object-fit: contain; mix-blend-mode: multiply; }
+.search-suggestion-copy { min-width: 0; display: grid; flex: 1; gap: 3px; }
+.search-suggestion-copy strong { overflow: hidden; color: #1d282e; font-size: var(--type-sm); line-height: 1.35; text-overflow: ellipsis; white-space: nowrap; }
+.search-suggestion-copy small { color: #67747a; font-size: var(--type-xs); }
+.search-suggestion > b { color: #1d282e; font-size: var(--type-sm); white-space: nowrap; }
+.search-all-results { width: 100%; min-height: 46px; display: flex; align-items: center; justify-content: center; gap: 9px; border: 0; background: #f8f9f9; color: var(--orange-deep); font-size: var(--type-sm); font-weight: 750; }
+.search-all-results:hover { background: #fff0e9; }
+.search-no-suggestions { padding: 18px; color: #58656b; font-size: var(--type-sm); line-height: 1.5; }
 .header-actions { display: flex; align-items: center; gap: 26px; }
 .phone-link { display: inline-flex; align-items: center; gap: 9px; white-space: nowrap; font-size: var(--type-base); }
 .phone-link .icon { color: #515960; font-size: var(--icon-lg); }
@@ -286,7 +297,8 @@ h2 { margin-bottom: 0; font-size: var(--type-4xl); font-weight: 760; line-height
   .brand { width: 112px; }
   .search-box { min-height: 38px; }
   .search-box input { padding-inline: 10px; font-size: var(--type-xs); }
-  .search-box button { width: 36px; font-size: var(--type-2xl); }
+  .search-box > button[type="submit"] { width: 40px; flex-basis: 40px; font-size: var(--type-2xl); }
+  .search-suggestions { width: min(440px, calc(100vw - 32px)); }
   .header-actions { gap: 8px; }
   .header-icon { font-size: var(--type-xl); }
   .hero { min-height: 535px; }
