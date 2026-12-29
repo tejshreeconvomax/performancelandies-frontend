@@ -1,9 +1,10 @@
 import Icon from '../../components/ui/Icon';
-import { formatPrice, useCart } from '../../components/cart/CartContext';
+import { useCart } from '../../components/cart/CartContext';
+import Price from '../../components/catalog/Price';
+import ProductImage from '../../components/catalog/ProductImage';
+import { productPath } from '../../services/productService';
 import { useWishlist } from '../../components/wishlist/WishlistContext';
 import './WishlistPage.css';
-
-const media = '/media/';
 
 export default function WishlistPage() {
   const { items, removeWishlist, clearWishlist } = useWishlist();
@@ -29,14 +30,16 @@ export default function WishlistPage() {
           <section className="wishlist-list" aria-label="Saved products">
             {items.map((item) => (
               <article className="wishlist-item" key={item.id}>
-                <a className="wishlist-item-image" href={`/product/${item.id}`}><img src={`${media}${item.image}`} alt={item.name} /></a>
+                <a className="wishlist-item-image" href={productPath(item)}><ProductImage src={item.image} alt={item.name} /></a>
                 <div className="wishlist-item-copy">
-                  <a href={`/product/${item.id}`}><h2>{item.name}</h2></a>
+                  <a href={productPath(item)}><h2>{item.name}</h2></a>
                   <span className="wishlist-stock"><i />{item.stock}</span>
-                  <strong className="wishlist-price">{formatPrice(item.price)}</strong>
+                  <span className="wishlist-price"><Price product={item} /></span>
                 </div>
                 <div className="wishlist-item-actions">
-                  <button type="button" className="wishlist-add-button" onClick={() => addItem(item)}><Icon label="Cart" /> Add to cart</button>
+                  {item.can_add_to_cart
+                    ? <button type="button" className="wishlist-add-button" onClick={() => addItem(item)}><Icon label="Cart" /> Add to cart</button>
+                    : <a className="wishlist-add-button" href={productPath(item)}>View product</a>}
                   <button type="button" className="wishlist-remove-button" onClick={() => removeWishlist(item.id)}><Icon label="Wishlist" /> Remove</button>
                 </div>
               </article>

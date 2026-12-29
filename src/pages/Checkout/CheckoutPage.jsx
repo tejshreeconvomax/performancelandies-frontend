@@ -2,10 +2,9 @@ import { useState } from 'react';
 import Header from '../../components/layout/Header';
 import Footer from '../../components/layout/Footer';
 import Icon from '../../components/ui/Icon';
+import ProductImage from '../../components/catalog/ProductImage';
 import { formatPrice, useCart } from '../../components/cart/CartContext';
 import './CheckoutPage.css';
-
-const media = '/media/';
 
 export default function CheckoutPage({ menuOpen, setMenuOpen }) {
   const { items, subtotal } = useCart();
@@ -62,7 +61,7 @@ export default function CheckoutPage({ menuOpen, setMenuOpen }) {
             <aside className="checkout-summary" aria-labelledby="checkout-summary-title">
               <h2 id="checkout-summary-title">Your order <span>{items.reduce((sum, item) => sum + item.quantity, 0)} items</span></h2>
               <div className="checkout-summary-items">{items.map((item) => <div className="checkout-summary-item" key={item.id}>
-                <div className="checkout-summary-image">{item.image && <img src={`${media}${item.image}`} alt="" />}<span>{item.quantity}</span></div>
+                <div className="checkout-summary-image"><ProductImage src={item.image} /><span>{item.quantity}</span></div>
                 <div><strong>{item.name}</strong><small>{formatPrice(item.price)} each</small></div>
                 <b>{formatPrice(item.price * item.quantity)}</b>
               </div>)}</div>

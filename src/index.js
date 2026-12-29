@@ -4,12 +4,13 @@ import './styles/globals.css';
 import App from './App.jsx';
 import { CartProvider } from './components/cart/CartContext';
 import { WishlistProvider } from './components/wishlist/WishlistContext';
+import { CategoriesProvider } from './components/catalog/CategoriesContext';
 import reportWebVitals from './reportWebVitals';
 
 const root = ReactDOM.createRoot(document.getElementById('root'));
 root.render(
   <React.StrictMode>
-    <CartProvider><WishlistProvider><App /></WishlistProvider></CartProvider>
+    <CategoriesProvider><CartProvider><WishlistProvider><App /></WishlistProvider></CartProvider></CategoriesProvider>
   </React.StrictMode>
 );
 

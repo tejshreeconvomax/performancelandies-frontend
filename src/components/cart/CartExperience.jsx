@@ -1,8 +1,7 @@
 import { useEffect, useRef } from 'react';
 import Icon from '../ui/Icon';
+import ProductImage from '../catalog/ProductImage';
 import { formatPrice, useCart } from './CartContext';
-
-const media = '/media/';
 
 export function CartDrawer() {
   const { items, itemCount, subtotal, isOpen, updateQuantity, removeItem, closeCart } = useCart();
@@ -33,7 +32,7 @@ export function CartDrawer() {
       {items.length ? <>
         <div className="cart-drawer-items">
           {items.map((item) => <article className="cart-line" key={item.id}>
-            <div className="cart-line-image">{item.image && <img src={`${media}${item.image}`} alt="" />}</div>
+            <div className="cart-line-image"><ProductImage src={item.image} /></div>
             <div className="cart-line-main">
               <div className="cart-line-heading"><h3>{item.name}</h3><button onClick={() => removeItem(item.id)} aria-label={`Remove ${item.name} from cart`}>Remove</button></div>
               <strong>{formatPrice(item.price)}</strong>
@@ -41,7 +40,7 @@ export function CartDrawer() {
                 <div className="cart-quantity" aria-label={`Quantity for ${item.name}`}>
                   <button onClick={() => updateQuantity(item.id, item.quantity - 1)} aria-label={`Decrease ${item.name} quantity`}>−</button>
                   <span>{item.quantity}</span>
-                  <button onClick={() => updateQuantity(item.id, item.quantity + 1)} aria-label={`Increase ${item.name} quantity`}>+</button>
+                  <button onClick={() => updateQuantity(item.id, item.quantity + 1)} disabled={item.max !== null && item.quantity >= item.max} aria-label={`Increase ${item.name} quantity`}>+</button>
                 </div>
                 <strong>{formatPrice(item.price * item.quantity)}</strong>
               </div>

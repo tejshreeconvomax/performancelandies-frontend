@@ -1,7 +1,8 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 
 const CartContext = createContext(null);
-const STORAGE_KEY = 'performance-landies-cart';
+// v2: older carts hold demo products that are not in the shop.
+const STORAGE_KEY = 'performance-landies-cart-v2';
 
 function readSavedCart() {
   try {
@@ -15,6 +16,11 @@ function readSavedCart() {
 function numericPrice(value) {
   if (typeof value === 'number') return value;
   return Number(String(value || '').replace(/[^\d.]/g, '')) || 0;
+}
+
+// `max` is the most one customer can order, or null for no limit.
+function allowedQuantity(quantity, max) {
+  return Math.max(1, Math.min(Number(quantity) || 1, max ?? Infinity));
 }
 
 export function formatPrice(value) {
@@ -42,19 +48,21 @@ export function CartProvider({ children }) {
       id,
       name: product.name,
       price: numericPrice(product.price),
-      image: product.image || product.gallery?.[0] || '',
-      quantity: Math.max(1, Number(quantity) || 1),
+      image: product.image || '',
+      sku: product.sku || '',
+      max: product.max_quantity ?? null,
+      quantity: allowedQuantity(quantity, product.max_quantity),
     };
     setItems((current) => {
       const existing = current.find((entry) => entry.id === id);
       if (!existing) return [...current, item];
-      return current.map((entry) => entry.id === id ? { ...entry, quantity: entry.quantity + item.quantity } : entry);
+      return current.map((entry) => entry.id === id ? { ...item, quantity: allowedQuantity(entry.quantity + item.quantity, item.max) } : entry);
     });
     setLastAdded(item);
   }, []);
 
   const updateQuantity = useCallback((id, quantity) => {
-    setItems((current) => current.map((item) => item.id === id ? { ...item, quantity: Math.max(1, Number(quantity) || 1) } : item));
+    setItems((current) => current.map((item) => item.id === id ? { ...item, quantity: allowedQuantity(quantity, item.max) } : item));
   }, []);
 
   const removeItem = useCallback((id) => setItems((current) => current.filter((item) => item.id !== id)), []);

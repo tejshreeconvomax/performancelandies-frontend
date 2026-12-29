@@ -2,7 +2,7 @@ import AboutPage from './pages/About/AboutPage';
 import CategoryPage from './pages/Category/CategoryPage';
 import SingleProductPage from './pages/SingleProduct/SingleProductPage';
 import ContactPage from './pages/Contact/ContactPage';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useState } from 'react';
 import './styles/App.css';
 import Header from './components/layout/Header';
 import Footer from './components/layout/Footer';
@@ -13,7 +13,15 @@ import { useCart } from './components/cart/CartContext';
 import { useWishlist } from './components/wishlist/WishlistContext';
 import WishlistPage from './pages/Wishlist/WishlistPage';
 import BlogPage from './pages/Blog/BlogPage';
+import { useCategories, withProducts } from './components/catalog/CategoriesContext';
+import { CardSkeletons, CatalogMessage } from './components/catalog/CatalogMessage';
+import Price from './components/catalog/Price';
+import ProductImage from './components/catalog/ProductImage';
+import useApi from './hooks/useApi';
+import { categoryPath } from './services/categoryService';
+import { getProducts, productPath } from './services/productService';
 import './components/cart/CartExperience.css';
+import './components/catalog/catalog.css';
 
 const media = '/media/';
 const vehicles = [
@@ -21,13 +29,6 @@ const vehicles = [
   { name: 'Discovery', image: 'about-1.jpg', detail: 'Adventure, better equipped' },
   { name: 'Range Rover', image: 'about-2.jpg', detail: 'Capability with composure' },
   { name: 'Freelander', image: 'about-3.jpg', detail: 'Ready for the weekend' },
-];
-const products = [
-  { id: 'ute-canopy-oem-rack-kit', name: 'Ute Canopy or Trailer with OEM Rack Kit', price: '1,389.09', image: 'frontrunner-bsac003-1.jpg', rating: 4.9, ratingCount: 24, special: true },
-  { id: 'ute-canopy-slimline-ii-rack-kit', name: 'Ute Canopy or Trailer Slimline II Rack Kit', price: '2,805.45', image: 'frontrunner-bsac008-12.jpg', rating: 4.9, ratingCount: 37 },
-  { id: 'pickup-truck-canopy-rack-kit', name: 'Pickup Truck Canopy Rack Kit', price: '1,584.55', image: 'frontrunner-bsac008-14.jpg', rating: 4.8, ratingCount: 18, special: true },
-  { id: 'ute-canopy-oem-rack-kit-tour', name: 'Ute Canopy or Trailer with OEM Rack Kit', price: '1,125.45', image: 'frontrunner-bsac008-15.jpg', rating: 4.9, ratingCount: 29, special: true },
-  { id: 'defender-gullwing-box-shelf', name: 'Defender Gullwing Box Shelf', price: '144.55', image: 'frontrunner-bsac008-16_1.jpg', rating: 4.9, ratingCount: 16, special: true },
 ];
 const heroSlides = [
   { eyebrow: "AUSTRALIA'S SPECIALIST IN", title: 'Land Rover Parts & Accessories', copy: 'Quality parts, expert support and all-road performance for your Land Rover.', image: 'defender.jpeg' },
@@ -44,28 +45,52 @@ function Hero() {
 function SectionHeading({ title }) { return <div className="section-heading"><span className="heading-rule" /><h2>{title}</h2><span className="heading-rule" /></div>; }
 
 function VehicleSection() {
-  return <section className="section vehicles-section" id="vehicles"><div className="container"><SectionHeading title="Shop by Vehicle" /><div className="vehicle-grid">{vehicles.map((vehicle) => <a className="vehicle-card" href="#hot-deals" key={vehicle.name}><div className="vehicle-card-image"><img src={`${media}${vehicle.image}`} alt={vehicle.name} loading="lazy" /></div><div className="vehicle-card-copy"><h3>{vehicle.name}</h3><span aria-hidden="true">→</span></div></a>)}</div></div></section>;
+  return <section className="section vehicles-section" id="vehicles"><div className="container"><SectionHeading title="Shop by Vehicle" /><div className="vehicle-grid">{vehicles.map((vehicle) => <a className="vehicle-card" href={`/shop?search=${encodeURIComponent(vehicle.name)}`} key={vehicle.name}><div className="vehicle-card-image"><img src={`${media}${vehicle.image}`} alt={vehicle.name} loading="lazy" /></div><div className="vehicle-card-copy"><h3>{vehicle.name}</h3><span aria-hidden="true">→</span></div></a>)}</div></div></section>;
+}
+
+function CategorySection() {
+  const { categories, loading, error, retry } = useCategories();
+  const shown = withProducts(categories).slice(0, 8);
+  return <section className="section categories-section" id="categories"><div className="container"><SectionHeading title="Shop by Category" /><div className="vehicle-grid">
+    {loading && <CardSkeletons count={4} className="vehicle-card" />}
+    {error && <CatalogMessage onRetry={retry}>{error.message}</CatalogMessage>}
+    {!loading && !error && !shown.length && <CatalogMessage>There are no categories yet.</CatalogMessage>}
+    {shown.map((category) => <a className="vehicle-card" href={categoryPath(category)} key={category.id}><div className="vehicle-card-image">{category.image ? <ProductImage src={category.image} alt="" loading="lazy" /> : <Icon label={category.name} className="category-card-icon" />}</div><div className="vehicle-card-copy"><h3>{category.name}</h3><span aria-hidden="true">→</span></div></a>)}
+  </div></div></section>;
 }
 
 function ProductCard({ product }) {
   const { addItem } = useCart();
   const { isSaved, toggleWishlist } = useWishlist();
   const saved = isSaved(product.id);
-  const productHref = `/product/${product.id}`;
-  return <article className="product-card"><div className="product-image"><a className="product-media-link" href={productHref} aria-label={`View ${product.name}`}><img src={`${media}${product.image}`} alt={product.name} loading="lazy" /></a><button type="button" className={`heart-button ${saved ? 'is-saved' : ''}`} onClick={() => toggleWishlist(product)} aria-label={`${saved ? 'Remove' : 'Save'} ${product.name} ${saved ? 'from' : 'to'} wishlist`} aria-pressed={saved}><Icon label="Wishlist" /></button></div><div className="product-info"><a className="product-title-link" href={productHref}><h3>{product.name}</h3></a><div className="rating" aria-label={`${product.rating} out of 5 stars`}><span>★★★★★</span><small>({product.ratingCount})</small></div><div className="price-row"><strong>${product.price}</strong><button type="button" className="cart-button" onClick={() => addItem(product)} aria-label={`Add ${product.name} to cart`}><Icon label="Cart" /></button></div></div></article>;
+  const productHref = productPath(product);
+  return <article className="product-card"><div className="product-image"><a className="product-media-link" href={productHref} aria-label={`View ${product.name}`}><ProductImage src={product.image} alt={product.name} loading="lazy" /></a><button type="button" className={`heart-button ${saved ? 'is-saved' : ''}`} onClick={() => toggleWishlist(product)} aria-label={`${saved ? 'Remove' : 'Save'} ${product.name} ${saved ? 'from' : 'to'} wishlist`} aria-pressed={saved}><Icon label="Wishlist" /></button></div><div className="product-info"><a className="product-title-link" href={productHref}><h3>{product.name}</h3></a><div className="product-sku">{product.sku && `SKU: ${product.sku}`}</div><div className="price-row"><Price product={product} />{product.can_add_to_cart ? <button type="button" className="cart-button" onClick={() => addItem(product)} aria-label={`Add ${product.name} to cart`}><Icon label="Cart" /></button> : <a className="cart-button" href={productHref} aria-label={`View ${product.name}, ${product.stock.toLowerCase()}`}>→</a>}</div></div></article>;
 }
 
+const dealTabs = {
+  Featured: { query: { featured: true }, empty: 'There are no featured products yet.' },
+  Latest: { query: { sort: 'latest' }, empty: 'There are no products yet.' },
+  Specials: { query: { on_sale: true }, empty: 'There are no specials right now.' },
+};
+
 function DealsSection() {
-  const [activeTab, setActiveTab] = useState('Top Rated'); const [offset, setOffset] = useState(0); const tabs = ['Top Rated', 'Best Selling', 'Specials'];
-  const sortedProducts = useMemo(() => {
-    const selection = activeTab === 'Specials' ? products.filter((product) => product.special) : [...products];
-    if (activeTab === 'Best Selling') return selection.sort((a, b) => b.ratingCount - a.ratingCount);
-    if (activeTab === 'Top Rated') return selection.sort((a, b) => b.rating - a.rating || b.ratingCount - a.ratingCount);
-    return selection;
-  }, [activeTab]);
-  const visibleProducts = useMemo(() => [...sortedProducts.slice(offset), ...sortedProducts.slice(0, offset)], [offset, sortedProducts]);
-  const changeTab = (tab) => { setActiveTab(tab); setOffset(0); };
-  return <section className="section deals-section" id="hot-deals"><div className="container deals-container"><div className="deals-heading"><div><h2>Hot Deals</h2></div><div className="deal-tabs" role="tablist" aria-label="Choose featured products">{tabs.map((tab) => <button key={tab} className={activeTab === tab ? 'is-active' : ''} onClick={() => changeTab(tab)} role="tab" aria-selected={activeTab === tab}>{tab}</button>)}</div></div><div className="product-slider-wrap"><button className="slider-arrow slider-arrow-left" onClick={() => setOffset((current) => (current - 1 + sortedProducts.length) % sortedProducts.length)} aria-label="Previous products">‹</button><div className="product-grid">{visibleProducts.slice(0, 4).map((product) => <ProductCard product={product} key={product.id} />)}</div><button className="slider-arrow slider-arrow-right" onClick={() => setOffset((current) => (current + 1) % sortedProducts.length)} aria-label="Next products">›</button></div><div className="slider-pips" aria-label="Product slider pages">{sortedProducts.map((product, index) => <button key={product.id} type="button" className={index === offset ? 'is-active' : ''} onClick={() => setOffset(index)} aria-label={`Show featured products starting with ${product.name}`} aria-current={index === offset ? 'true' : undefined} />)}</div></div></section>;
+  const [chosenTab, setChosenTab] = useState(null); const [offset, setOffset] = useState(0);
+  const { data, loading, error, retry } = useApi(async () => {
+    const lists = await Promise.all(Object.values(dealTabs).map(({ query }) => getProducts({ ...query, per_page: 8 })));
+    return Object.fromEntries(Object.keys(dealTabs).map((tab, index) => [tab, lists[index].products]));
+  });
+  // Until someone picks a tab: the first one with something in it.
+  const activeTab = chosenTab || Object.keys(dealTabs).find((tab) => data?.[tab].length) || 'Featured';
+  const products = data?.[activeTab] || [];
+  const visibleProducts = [...products.slice(offset), ...products.slice(0, offset)];
+  const move = (step) => setOffset((current) => (current + step + products.length) % products.length);
+  const changeTab = (tab) => { setChosenTab(tab); setOffset(0); };
+  return <section className="section deals-section" id="hot-deals"><div className="container deals-container"><div className="deals-heading"><div><h2>Hot Deals</h2></div><div className="deal-tabs" role="tablist" aria-label="Choose featured products">{Object.keys(dealTabs).map((tab) => <button key={tab} className={activeTab === tab ? 'is-active' : ''} onClick={() => changeTab(tab)} role="tab" aria-selected={activeTab === tab}>{tab}</button>)}</div></div><div className="product-slider-wrap"><button className="slider-arrow slider-arrow-left" disabled={!products.length} onClick={() => move(-1)} aria-label="Previous products">‹</button><div className="product-grid">
+    {loading && <CardSkeletons count={4} className="product-card" />}
+    {error && <CatalogMessage onRetry={retry}>{error.message}</CatalogMessage>}
+    {data && !products.length && <CatalogMessage>{dealTabs[activeTab].empty}</CatalogMessage>}
+    {visibleProducts.slice(0, 4).map((product) => <ProductCard product={product} key={product.id} />)}
+  </div><button className="slider-arrow slider-arrow-right" disabled={!products.length} onClick={() => move(1)} aria-label="Next products">›</button></div><div className="slider-pips" aria-label="Product slider pages">{products.map((product, index) => <button key={product.id} type="button" className={index === offset ? 'is-active' : ''} onClick={() => setOffset(index)} aria-label={`Show products starting with ${product.name}`} aria-current={index === offset ? 'true' : undefined} />)}</div></div></section>;
 }
 
 function BenefitsSection() { return <section className="benefits-section"><div className="container"><h2>Why Shop with Performance Landies?</h2><div className="benefit-grid">{benefits.map(([icon, title, copy]) => <div className="benefit" key={title}><Icon label={title}>{icon}</Icon><div><strong>{title}</strong><span>{copy}</span></div></div>)}</div></div></section>; }
@@ -93,10 +118,11 @@ function App() {
   const isWishlistPage = pathname === '/wishlist';
   const blogMatch = pathname.match(/^\/blog(?:\/([^/]+))?\/?$/);
   const productMatch = pathname.match(/^\/product\/([^/]+)\/?$/);
-  const productSlug = productMatch?.[1] || params.get('product');
-  const categoryMatch = pathname.match(/^\/(?:category|product-category)\/([^/]+)\/?$/);
-  const categorySlug = categoryMatch?.[1] || (pathname === '/accessories' ? 'accessories' : params.get('category'));
-  const categoryTitle = categorySlug ? decodeURIComponent(categorySlug).replace(/-/g, ' ').replace(/\b\w/g, (char) => char.toUpperCase()) : '';
+  const productSlug = productMatch ? decodeURIComponent(productMatch[1]) : params.get('product');
+  const categoryMatch = pathname.match(/^\/(?:category|product-category)\/([^/]+)(?:\/([^/]+))?\/?$/);
+  const categorySlug = categoryMatch ? decodeURIComponent(categoryMatch[1]) : params.get('category');
+  const subcategorySlug = categoryMatch?.[2] ? decodeURIComponent(categoryMatch[2]) : params.get('subcategory');
+  const isShopPage = /^\/(?:accessories|shop)\/?$/.test(pathname);
 
   let page;
   if (productSlug) page = <SingleProductPage slug={productSlug} menuOpen={menuOpen} setMenuOpen={setMenuOpen} />;
@@ -104,9 +130,9 @@ function App() {
   else if (isWishlistPage) page = <div className="site" id="top"><Header menuOpen={menuOpen} setMenuOpen={setMenuOpen} /><WishlistPage /><Footer /></div>;
   else if (blogMatch) page = <div className="site" id="top"><Header menuOpen={menuOpen} setMenuOpen={setMenuOpen} /><BlogPage slug={blogMatch[1]} /><Footer /></div>;
   else if (isContactPage) page = <ContactPage menuOpen={menuOpen} setMenuOpen={setMenuOpen} />;
-  else if (categorySlug) page = <div className="site category-site" id="top"><Header menuOpen={menuOpen} setMenuOpen={setMenuOpen} /><CategoryPage categoryTitle={categoryTitle} /><Footer /></div>;
+  else if (categorySlug || isShopPage) page = <div className="site category-site" id="top"><Header menuOpen={menuOpen} setMenuOpen={setMenuOpen} /><CategoryPage categorySlug={categorySlug} subcategorySlug={subcategorySlug} search={params.get('search') || ''} /><Footer /></div>;
   else if (isAboutPage) page = <AboutPage menuOpen={menuOpen} setMenuOpen={setMenuOpen} />;
-  else page = <div className="site" id="top"><Header menuOpen={menuOpen} setMenuOpen={setMenuOpen} /><main><Hero /><VehicleSection /><DealsSection /><BenefitsSection /><Testimonials /><AboutSection /><Newsletter /></main><Footer /></div>;
+  else page = <div className="site" id="top"><Header menuOpen={menuOpen} setMenuOpen={setMenuOpen} /><main><Hero /><VehicleSection /><CategorySection /><DealsSection /><BenefitsSection /><Testimonials /><AboutSection /><Newsletter /></main><Footer /></div>;
   return <>{page}<CartDrawer /><CartToast /></>;
 }
 export default App;

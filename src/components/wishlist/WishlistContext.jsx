@@ -1,7 +1,8 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 
 const WishlistContext = createContext(null);
-const STORAGE_KEY = 'performance-landies-wishlist';
+// v2: older lists hold demo products that are not in the shop.
+const STORAGE_KEY = 'performance-landies-wishlist-v2';
 
 function readWishlist() {
   try {
@@ -27,9 +28,12 @@ export function WishlistProvider({ children }) {
       return [...current, {
         id,
         name: product.name,
-        price: Number(String(product.price || 0).replace(/[^\d.]/g, '')) || 0,
-        image: product.image || product.gallery?.[0] || '',
-        stock: product.stock || product.status || 'In stock',
+        sku: product.sku,
+        price: product.price,
+        image: product.image,
+        stock: product.stock,
+        max_quantity: product.max_quantity,
+        can_add_to_cart: product.can_add_to_cart,
       }];
     });
   }, []);
