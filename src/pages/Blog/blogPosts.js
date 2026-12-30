@@ -5,7 +5,7 @@ const blogPosts = [
     category: 'Defender upgrades',
     date: 'January 7, 2026',
     readTime: '5 min read',
-    image: 'about-1.jpg',
+    image: 'defender-hd-axle.webp',
     excerpt: 'A stronger rear axle can bring confidence to a Defender that regularly carries touring loads, tows, or spends time off the bitumen.',
     intro: 'A rear axle works hard in a Defender, especially when the vehicle carries extra equipment, tows a trailer, or tackles rough tracks. A heavy-duty axle kit can add strength where those jobs place the greatest demand.',
     sections: [

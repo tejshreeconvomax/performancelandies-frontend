@@ -1,9 +1,28 @@
+import { useEffect, useState } from 'react';
 import { formatPrice } from '../../components/cart/CartContext';
 import { searchProducts } from '../../data/productSearch';
 import './SearchPage.css';
 
 export default function SearchPage({ query = '' }) {
-  const results = searchProducts(query);
+  const [results, setResults] = useState([]);
+  const [loading, setLoading] = useState(Boolean(query));
+  const [error, setError] = useState('');
+  useEffect(() => {
+    let active = true;
+    if (!query.trim()) {
+      setResults([]);
+      setLoading(false);
+      setError('');
+      return () => { active = false; };
+    }
+    setLoading(true);
+    setError('');
+    searchProducts(query)
+      .then((products) => { if (active) setResults(products); })
+      .catch((reason) => { if (active) setError(reason.message || 'Search is unavailable. Please try again.'); })
+      .finally(() => { if (active) setLoading(false); });
+    return () => { active = false; };
+  }, [query]);
   return (
     <main className="search-results-page">
       <div className="container">
@@ -11,9 +30,9 @@ export default function SearchPage({ query = '' }) {
         <header className="search-results-heading">
           <p className="eyebrow">Find the right gear</p>
           <h1>Search results</h1>
-          <p>{query ? <>Showing {results.length} {results.length === 1 ? 'result' : 'results'} for <strong>“{query}”</strong></> : 'Search by product name or SKU.'}</p>
+          <p>{query ? <>Showing {loading ? '…' : results.length} {results.length === 1 ? 'result' : 'results'} for <strong>“{query}”</strong></> : 'Search by product name or SKU.'}</p>
         </header>
-        {results.length ? (
+        {loading ? <section className="search-empty"><h2>Searching products…</h2></section> : error ? <section className="search-empty"><h2>Search unavailable</h2><p>{error}</p></section> : results.length ? (
           <div className="search-results-grid">
             {results.map((product) => (
               <article className="search-result-card" key={`${product.id}-${product.sku}`}>

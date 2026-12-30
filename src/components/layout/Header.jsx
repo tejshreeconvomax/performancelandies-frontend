@@ -1,25 +1,67 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import Icon from '../ui/Icon';
 import { useCart } from '../cart/CartContext';
 import { useWishlist } from '../wishlist/WishlistContext';
-import { useCategories, withProducts } from '../catalog/CategoriesContext';
+import { useCategories } from '../catalog/CategoriesContext';
 import { CatalogMessage } from '../catalog/CatalogMessage';
 import { categoryPath } from '../../services/categoryService';
 import shoppingCartImage from '../../assets/shopping-cart.png';
 import wishlistImage from '../../assets/wishlist.png';
+import { searchProducts } from '../../data/productSearch';
+import { formatPrice } from '../cart/CartContext';
 
 const media = '/media/';
-// The menu is one line: categories are added until it is full, the rest are
-// on the "All products" page.
-const MENU_LETTERS = 105;
-const MENU_ITEMS = 10;
 
-function menuCategories(categories) {
-  let letters = 0;
-  return withProducts(categories).slice(0, MENU_ITEMS).filter((category) => {
-    letters += category.name.length;
-    return letters <= MENU_LETTERS;
-  });
+const navItems = [
+  { label: 'LANDROVER', children: ['Performance', 'Engine', 'Cooling & Heating', 'Fuel & Emissions', 'Brakes', 'Drivetrain', 'Axle Parts', 'Steering & Suspension', 'Body & Chassis', 'Electrical'] },
+  { label: 'RACKS', children: ['Accessories', 'All Roof Racks', 'Canopy/Cap/Trailer Racks', 'Expedition Rails', 'Factory/OEM Rail Roof Racks', 'Pick-up Truck Bed Racks', 'Rack Components', 'Roll Top / Hard Top Rack Kits', 'Slimline II Racks', 'Slimsport Racks', 'Sport Utility Rack Kits', 'Storage', 'Van Racks', 'Vehicle Specific Gear'] },
+  { label: 'RACK ACCESSORIES', children: ['Sport', 'Lighting & Accessories', 'Power Accessories', 'Ladders', 'Water'] },
+  { label: 'LOAD BARS', children: ['Pick-up Bed Load Bar Kits', 'Roof Load Bar Kits'] },
+  { label: 'CAMPING', children: ['Chairs & Tables', 'Tents & Awnings', 'Tools & Other', 'Battery Brackets', 'Recovery'] },
+  { label: 'MERCH' },
+  { label: 'PROTECTION & TRIM' },
+  { label: 'SECOND HAND ITEMS' },
+  { label: 'SPARE WHEEL CARRIERS' },
+  { label: 'SPECIALS' },
+  { label: 'LANDCRUISER' },
+];
+
+const categorySlugAliases = {
+  'fuel-and-emissions': 'fuel-emisssions',
+  'roof-load-bar-kits': 'roof-cross-bar-kits',
+};
+
+function categoryKey(value) {
+  return String(value || '').toLowerCase().replace(/&/g, 'and').replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
+}
+
+function findCategoryLink(label, categories, parentLabel) {
+  const key = categoryKey(label);
+  const aliasSlug = categorySlugAliases[key];
+  const parents = parentLabel
+    ? categories.filter((category) => categoryKey(category.name) === categoryKey(parentLabel))
+    : [];
+  for (const parent of parents) {
+    const child = (parent.subcategories || []).find((category) => categoryKey(category.name) === key || category.slug === aliasSlug || (key === 'accessories' && category.slug === 'accessory'));
+    if (child) return categoryPath(parent, child);
+  }
+
+  const root = categories.find((category) => categoryKey(category.name) === key || category.slug === aliasSlug);
+  if (root) return categoryPath(root);
+  for (const parent of categories) {
+    const child = (parent.subcategories || []).find((category) => categoryKey(category.name) === key || category.slug === aliasSlug);
+    if (child) return categoryPath(parent, child);
+  }
+
+  return `/?category=${encodeURIComponent(aliasSlug || key)}`;
+}
+
+function isCurrentCategoryLink(href) {
+  const target = new URL(href, window.location.origin);
+  const current = new URL(window.location.href);
+  return target.pathname === current.pathname
+    && target.searchParams.get('category') === current.searchParams.get('category')
+    && target.searchParams.get('subcategory') === current.searchParams.get('subcategory');
 }
 
 function TopBar() {
@@ -44,28 +86,33 @@ function TopBar() {
 
 function CategoryNav({ menuOpen }) {
   const { categories, loading, error, retry } = useCategories();
+  const [expandedCategory, setExpandedCategory] = useState(null);
   return (
     <nav className={`category-nav ${menuOpen ? 'is-open' : ''}`} aria-label="Product categories">
       <div className="container category-nav-inner">
         {loading && <CatalogMessage>Loading categories…</CatalogMessage>}
         {error && <CatalogMessage onRetry={retry}>Categories could not be loaded.</CatalogMessage>}
-        {menuCategories(categories).map((category) => {
-          const children = withProducts(category.subcategories);
+        {!loading && !error && navItems.map((item) => {
+          const expanded = expandedCategory === item.label;
           return (
-            <div className="category-item" key={category.id}>
-              <a href={categoryPath(category)}>
-                {category.name}{children.length ? <span className="caret">▾</span> : null}
+            <div className={`category-item ${expanded ? 'is-expanded' : ''}`} key={item.label}>
+              <a href={findCategoryLink(item.label, categories)}>
+                {item.label}
               </a>
-              {children.length > 0 && (
-                <div className={`category-dropdown ${children.length > 7 ? 'category-dropdown-wide' : ''}`}>
-                  <strong className="category-dropdown-title">Shop {category.name.toLowerCase()}</strong>
-                  {children.map((child) => <a href={categoryPath(category, child)} key={child.id}>{child.name}</a>)}
+              {item.children && <button type="button" className="category-toggle" aria-label={`${expanded ? 'Hide' : 'Show'} ${item.label} subcategories`} aria-expanded={expanded} onClick={() => setExpandedCategory(expanded ? null : item.label)}>▾</button>}
+              {item.children && (
+                <div className={`category-dropdown ${item.children.length > 7 ? 'category-dropdown-wide' : ''}`}>
+                  <strong className="category-dropdown-title">Shop {item.label.toLowerCase()}</strong>
+                  {item.children.map((child) => {
+                    const href = findCategoryLink(child, categories, item.label);
+                    const active = isCurrentCategoryLink(href);
+                    return <a href={href} key={child} className={active ? 'is-active' : undefined} aria-current={active ? 'page' : undefined}>{child}</a>;
+                  })}
                 </div>
               )}
             </div>
           );
         })}
-        {!loading && <div className="category-item"><a href="/accessories">ALL PRODUCTS</a></div>}
       </div>
     </nav>
   );
@@ -76,7 +123,29 @@ export default function Header({ menuOpen, setMenuOpen }) {
   const { count: wishlistCount } = useWishlist();
   const [searchQuery, setSearchQuery] = useState(new URLSearchParams(window.location.search).get('q') || '');
   const [searchOpen, setSearchOpen] = useState(false);
-  const searchMatches = searchQuery.trim() ? searchProducts(searchQuery).slice(0, 6) : [];
+  const [searchMatches, setSearchMatches] = useState([]);
+  const [searchLoading, setSearchLoading] = useState(false);
+  useEffect(() => {
+    let active = true;
+    const query = searchQuery.trim();
+    if (!searchOpen || !query) {
+      setSearchMatches([]);
+      setSearchLoading(false);
+      return () => { active = false; };
+    }
+    const timer = window.setTimeout(async () => {
+      setSearchLoading(true);
+      try {
+        const products = await searchProducts(query, 6);
+        if (active) setSearchMatches(products);
+      } catch {
+        if (active) setSearchMatches([]);
+      } finally {
+        if (active) setSearchLoading(false);
+      }
+    }, 180);
+    return () => { active = false; window.clearTimeout(timer); };
+  }, [searchOpen, searchQuery]);
   const submitSearch = (event) => {
     event.preventDefault();
     const query = searchQuery.trim();
@@ -87,21 +156,21 @@ export default function Header({ menuOpen, setMenuOpen }) {
       <TopBar />
       <header className="site-header">
         <div className="container header-main">
-          <button className="mobile-menu-button" onClick={() => setMenuOpen(!menuOpen)} aria-label="Toggle navigation"><Icon label="Menu" /></button>
+          <button className="mobile-menu-button" onClick={() => setMenuOpen(!menuOpen)} aria-label="Toggle navigation" aria-expanded={menuOpen}><Icon label="Menu" /></button>
           <a className="brand" href="/" aria-label="Performance Landies home">
             <img src={`${media}plandies-logo.png`} alt="Performance Landies — The Road Ahead" />
           </a>
-          <form className="search-box" action="/shop" role="search">
-            <input type="search" name="search" defaultValue={new URLSearchParams(window.location.search).get('search') || ''} maxLength={100} required placeholder="Search Products..." aria-label="Search products" />
+          <form className="search-box" onSubmit={submitSearch} role="search">
+            <input type="search" name="search" value={searchQuery} onChange={(event) => { setSearchQuery(event.target.value); setSearchOpen(true); }} onFocus={() => setSearchOpen(true)} maxLength={100} required placeholder="Search Products..." aria-label="Search products" />
             <button type="submit" aria-label="Submit search"><Icon label="Search">⌕</Icon></button>
             {searchOpen && searchQuery.trim() && <div className="search-suggestions" aria-label="Product suggestions">
-              {searchMatches.length ? <>
+              {searchLoading ? <div className="search-no-suggestions">Searching products…</div> : searchMatches.length ? <>
                 {searchMatches.map((product) => <a className="search-suggestion" href={product.url} key={`${product.id}-${product.sku}`} onClick={() => setSearchOpen(false)}>
                   <img src={`${media}${product.image}`} alt="" />
                   <span className="search-suggestion-copy"><strong>{product.name}</strong><small>SKU {product.sku || 'Not listed'}</small></span>
                   <b>{formatPrice(product.price)}</b>
                 </a>)}
-                <button type="submit" className="search-all-results">See all {searchProducts(searchQuery).length} results <span aria-hidden="true">→</span></button>
+                <button type="submit" className="search-all-results">See all results <span aria-hidden="true">→</span></button>
               </> : <div className="search-no-suggestions">No products match “{searchQuery}”. Try a product name or SKU.</div>}
             </div>}
           </form>

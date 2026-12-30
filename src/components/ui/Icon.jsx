@@ -64,11 +64,13 @@ function iconFor(label = '') {
   if (value.includes('hardware')) return 'hardware';
   if (value.includes('recovery')) return 'recovery';
   if (value.includes('accessor')) return 'accessories';
-  return 'default';
+  return null;
 }
 
 export default function Icon({ label = '', className = '' }) {
-  const paths = iconPaths[iconFor(label)];
+  const name = iconFor(label);
+  if (!name) return null;
+  const paths = iconPaths[name];
   return <span className={`icon ${className}`.trim()} role="img" aria-label={label}>
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
       {paths.map((d, index) => <path key={index} d={d} />)}
